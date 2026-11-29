@@ -1,7 +1,7 @@
 // Fenêtre de gauche : paramètres de l'élément sélectionné, ou arbre écran > areas > widgets (PROTOTYPE).
 import { createElement } from '../utils/dom.js';
 import { limitNumber } from '../utils/numbers.js';
-import { appSettings, appState, commitChange, DEFAULT_APP_SETTINGS, notifyChange, selectNode, updateAppSetting } from '../model/store.js';
+import { appState, commitChange, notifyChange, selectNode } from '../model/store.js';
 import { getCustomWidgetFields, isCustomWidgetUpdateAvailable } from '../model/customWidgets.js';
 import { canBecomeCustomWidget, listReplacements, replaceWithCustomWidget } from '../model/widgetRequest.js';
 import { openWidgetRequestWindow } from './widgetRequestWindow.js';
@@ -10,7 +10,6 @@ import { updateCustomWidget } from './customWidgetsView.js';
 import { ANCHORS, APPEARANCE_FIELDS, getFieldLimits, limitWidgetNumbers, PLATFORMS, SCREEN_PRESETS, STYLE_TARGETS, WIDGET_TYPES } from '../model/catalog.js';
 import { buildNodeIndex, computeNodePath, countStyleUsers, createId, createModuleScreen, createPage } from '../model/document.js';
 import { addModuleState, canRepeatModuleIn, countModuleInstances, deleteModuleState, getRepeatCount, isModuleUpdateAvailable, listInstanceNodes } from '../model/modules.js';
-import { APP_VERSION } from '../version.js';
 import { getLibraryEntry } from '../io/moduleLibrary.js';
 import { getIconSvg } from '../render/iconLibrary.js';
 import {
@@ -23,7 +22,7 @@ import {
   splitSelectedArea, updateInstanceNode, updateModuleFromLibrary, updateNode,
 } from './editorActions.js';
 
-const LEFT_SECTIONS = [{ value: 'properties', label: 'Paramètres' }, { value: 'tree', label: 'Arbre' }, { value: 'settings', label: 'Réglages de l\x27app' }];
+const LEFT_SECTIONS = [{ value: 'tree', label: 'Arbre' }, { value: 'properties', label: 'Paramètres' }];
 const SIZING_MODES = [{ value: 'fill', label: 'Remplir le reste' }, { value: 'fixed', label: 'Fixe (px)' }, { value: 'proportional', label: 'Proportionnelle' }];
 const LAYOUT_MODES = [{ value: 'stack', label: 'Pile' }, { value: 'grid', label: 'Grille' }, { value: 'free', label: 'Libre (ancrage)' }];
 const ALIGN_CHOICES = ['start', 'center', 'end', 'stretch', 'spaceBetween'];
@@ -774,47 +773,16 @@ function createTreeView() {
   return createElement('div', { className: 'tree-view' }, rows);
 }
 
-/**
- * Réglages de l'application (gardés dans l'appareil, pas dans le projet).
- * @returns {HTMLElement[]} sections
- */
-function createAppSettingsView() {
-  const settingDefinitions = [
-    { key: 'handleSize', label: 'Taille des poignées de widget (px)', min: 8, max: 48 },
-    { key: 'resizeHandleSize', label: 'Taille des poignées de redimensionnement (px)', min: 6, max: 40 },
-    { key: 'scrubPixelsPerStep', label: 'Valeurs en glissant : px par pas (plus grand = plus lent)', min: 1, max: 40 },
-    { key: 'snapDistance', label: 'Aimantation des bords d\x27areas (px, 0 = aucune)', min: 0, max: 40 },
-  ];
-  return [createPanelSection('Réglages de l\x27app', [
-    createInfoRow('Version', APP_VERSION),
-    createElement('div', { className: 'panel-hint', text: 'Gardés dans cet appareil. Astuce : glisse sur un libellé souligné pour changer la valeur.' }),
-    ...settingDefinitions.map((settingDefinition) => createNumberField(settingDefinition.label, appSettings[settingDefinition.key],
-      (newValue) => updateAppSetting(settingDefinition.key, newValue), { step: 1, min: settingDefinition.min, max: settingDefinition.max })),
-    createElement('div', { className: 'panel-hint', text: 'Mode test (▶ Tester) — pour essayer sur iPad une app faite pour la souris :' }),
-    createNumberField('Appui long (ms)', appSettings.longPressDuration, (newValue) => updateAppSetting('longPressDuration', newValue), { step: 10, min: 200, max: 2000 }),
-    createNumberField('Double tap : délai max (ms)', appSettings.doubleTapDelay, (newValue) => updateAppSetting('doubleTapDelay', newValue), { step: 10, min: 150, max: 800 }),
-    createCheckboxField('Simuler la souris avec le Pencil (aussi réglable dans la barre du test)', appSettings.simulateMouseWithPencil,
-      (isChecked) => updateAppSetting('simulateMouseWithPencil', isChecked)),
-    createSelectField('Pencil : double tap =', appSettings.pencilDoubleTapAs,
-      [{ value: 'rightClick', label: 'Clic droit' }, { value: 'doubleClick', label: 'Double clic' }], (newValue) => updateAppSetting('pencilDoubleTapAs', newValue)),
-    createSelectField('Pencil : appui long =', appSettings.pencilLongPressAs,
-      [{ value: 'rightClick', label: 'Clic droit' }, { value: 'none', label: 'Rien' }], (newValue) => updateAppSetting('pencilLongPressAs', newValue)),
-    createButtonRow([{ label: 'Valeurs par défaut', onClick: () => {
-      for (const settingKey of Object.keys(DEFAULT_APP_SETTINGS)) updateAppSetting(settingKey, DEFAULT_APP_SETTINGS[settingKey]);
-    } }]),
-  ])];
-}
-
 /** Redessine la fenêtre de gauche. */
 export function renderLeftPanel() {
   if (appState.isScrubbing) return;
-  sectionSelectHost.replaceChildren(createSelectElement(appState.leftPanelSection, LEFT_SECTIONS, (section) => { appState.leftPanelSection = section; notifyChange(); }));
+  sectionSelectHost.replaceChildren(...LEFT_SECTIONS.map((section) => createElement('button', {
+    className: section.value === appState.leftPanelSection ? 'is-active' : '', text: section.label,
+    attributes: { type: 'button', role: 'tab', 'aria-selected': String(section.value === appState.leftPanelSection) },
+    on: { click: () => { appState.leftPanelSection = section.value; notifyChange(); } },
+  })));
   const scrollPosition = panelBodyElement.scrollTop;
   panelBodyElement.replaceChildren();
-  if (appState.leftPanelSection === 'settings') {
-    panelBodyElement.append(...createAppSettingsView());
-    return;
-  }
   if (appState.leftPanelSection === 'tree') {
     panelBodyElement.append(createTreeView());
     panelBodyElement.scrollTop = scrollPosition;
@@ -844,7 +812,7 @@ export function renderLeftPanel() {
  * @returns {HTMLElement} élément
  */
 export function createLeftPanel() {
-  sectionSelectHost = createElement('div', { className: 'panel-header-select' });
+  sectionSelectHost = createElement('div', { className: 'panel-tabs', attributes: { role: 'tablist' } });
   panelBodyElement = createElement('div', { className: 'panel-body' });
   return createElement('aside', { className: 'side-panel is-left' }, [
     createElement('div', { className: 'panel-header' }, [sectionSelectHost]), panelBodyElement,

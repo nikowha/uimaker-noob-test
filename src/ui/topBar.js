@@ -62,6 +62,20 @@ function createToolbarButton(iconName, title, onClick, label) {
 }
 
 /**
+ * Bouton des réglages de l'app : les ouvre dans la fenêtre de droite, ou les ferme.
+ * @returns {HTMLElement} bouton
+ */
+function createSettingsButton() {
+  const settingsButton = createToolbarButton('settings', appState.isAppSettingsOpen ? 'Fermer les réglages de l\'app' : 'Réglages de l\'app', () => {
+    appState.isAppSettingsOpen = !appState.isAppSettingsOpen;
+    if (appState.isAppSettingsOpen) document.body.classList.remove('is-right-collapsed');
+    notifyChange();
+  });
+  settingsButton.classList.toggle('is-active', appState.isAppSettingsOpen);
+  return settingsButton;
+}
+
+/**
  * Ajoute un écran depuis un préréglage.
  * @param {string} presetKey préréglage
  */
@@ -116,6 +130,7 @@ export function renderTopBar() {
     createToolbarButton('file-down', 'Importer un fichier (ui.json, zip exporté ou projets .uimnoob)', importFile, 'Importer'),
     createToolbarButton('file-up', 'Exporter (zip ou ui.json, pour une autre session)', openExportWindow, 'Exporter'),
     createToolbarButton('panel-right', 'Afficher / replier la fenêtre de droite', () => document.body.classList.toggle('is-right-collapsed')),
+    createSettingsButton(),
   );
 }
 

@@ -74,6 +74,10 @@ code { font: 11px ui-monospace, "Cascadia Mono", Consolas, monospace; color: #9e
 .side-panel.is-right { grid-area: right; border-left: 1px solid var(--editor-border); }
 .panel-header { padding: 6px; border-bottom: 1px solid var(--editor-border); }
 .panel-header select { width: 100%; font-weight: 600; min-height: var(--touch-target); }
+.panel-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
+.panel-tabs button { min-height: var(--touch-target); font-weight: 600; }
+.panel-tabs button.is-active, .top-button.is-active { background: var(--editor-accent); border-color: var(--editor-accent); color: #fff; }
+.panel-title { display: flex; align-items: center; min-height: var(--touch-target); padding: 0 6px; font-weight: 600; }
 .panel-body { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 6px 8px 40px; -webkit-overflow-scrolling: touch; }
 .field-row > * { min-width: 0; }
 .panel-section { border-bottom: 1px solid var(--editor-border); padding: 4px 0 8px; }

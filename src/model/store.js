@@ -79,6 +79,7 @@ export const appState = {
   leftPanelSection: 'properties',
   parameterTab: 'properties', // onglet des paramètres de la sélection : properties, look ou interaction
   rightPanelSection: 'widgets',
+  isAppSettingsOpen: false,  // réglages de l'app affichés dans la fenêtre de droite (icône en haut à droite)
 };
 
 const undoStack = [];
@@ -203,6 +204,5 @@ export function showScreen(screenId) {
  */
 export function selectNode(nodeId) {
   appState.selectedId = nodeId;
-  if (nodeId && appState.leftPanelSection !== 'properties' && appState.leftPanelSection !== 'tree') appState.leftPanelSection = 'properties';
   notifyChange();
 }

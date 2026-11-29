@@ -1,2 +1,2 @@
 // Version affichée dans « Réglages de l'app ».
-export const APP_VERSION = '29/11/2026 16:20';
+export const APP_VERSION = '29/11/2026 16:40';

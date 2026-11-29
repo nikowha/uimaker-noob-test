@@ -1,5 +1,6 @@
 // Fenêtre de droite : bibliothèque de widgets, icônes, styles partagés, thèmes (PROTOTYPE).
 import { createElement } from '../utils/dom.js';
+import { createAppSettingsView } from './appSettingsView.js';
 import { appState, commitChange, notifyChange, selectNode, showScreen } from '../model/store.js';
 import { WIDGET_TYPES } from '../model/catalog.js';
 import { buildNodeIndex, countStyleUsers, createId, insertWidget } from '../model/document.js';
@@ -278,6 +279,13 @@ function createVariablesView() {
 
 /** Redessine la fenêtre de droite. */
 export function renderRightPanel() {
+  if (appState.isAppSettingsOpen) {
+    sectionSelectHost.replaceChildren(createElement('div', { className: 'panel-title', text: 'Réglages de l\'app' }));
+    const settingsScroll = panelBodyElement.scrollTop;
+    panelBodyElement.replaceChildren(...createAppSettingsView());
+    panelBodyElement.scrollTop = settingsScroll;
+    return;
+  }
   sectionSelectHost.replaceChildren(createSelectElement(appState.rightPanelSection, RIGHT_SECTIONS, (section) => { appState.rightPanelSection = section; notifyChange(); }));
   const activeElement = document.activeElement;
   const isSearchFocused = activeElement?.type === 'search' && panelBodyElement.contains(activeElement);
