@@ -143,12 +143,12 @@ export function renderViewBar() {
   barElement.replaceChildren(
     createElement('span', { className: 'view-bar-title', text: 'Afficher' }),
     ...controls,
-    createElement('button', { text: 'Vue normale', attributes: { type: 'button', title: 'Remet les pages de départ et les états réglés', disabled: !hasChoices }, on: { click: () => {
+    viewContext ? createElement('button', { text: 'Reset', attributes: { type: 'button', title: 'Remet les pages de départ et les états réglés', disabled: !hasChoices }, on: { click: () => {
       viewChoices.pages.clear();
       viewChoices.states.clear();
       lastRevealedSelectionId = selectedId;
       notifyChange();
-    } } }),
+    } } }) : null,
   );
 }
 
