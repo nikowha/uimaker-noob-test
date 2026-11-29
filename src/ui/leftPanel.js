@@ -389,7 +389,11 @@ function createWidgetContentField(widget, fieldDefinition, updateWidget = (mutat
       })), { isMultiline: true, placeholder: 'Texte | lucide:icone' });
     case 'pageSelect': return createSelectField(fieldDefinition.label, String(currentValue ?? 0),
       (widget.children ?? []).map((pageWidget, pageIndex) => ({ value: String(pageIndex), label: `${pageIndex} · ${pageWidget.name} (${pageWidget.id})` })),
-      (pageIndexText) => commitValue(Number(pageIndexText)));
+      (pageIndexText) => {
+        // La page de départ change : la page choisie dans la barre « Afficher » ne doit plus la cacher.
+        appState.viewChoices.pages.delete(widget.id);
+        commitValue(Number(pageIndexText));
+      });
     case 'pageStackRef': {
       const widgetScreen = buildNodeIndex(appState.uiDocument).get(widget.id)?.screen;
       const pageStackChoices = [...buildNodeIndex(appState.uiDocument).values()]

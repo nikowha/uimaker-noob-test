@@ -175,7 +175,7 @@ export const WIDGET_TYPES = {
     defaults: { name: 'PageStack', content: { activeIndex: 0 }, size: { width: 'fill', height: 'fill' },
       widgetLayout: { mode: 'stack', direction: 'vertical', gap: 0, padding: [0, 0, 0, 0], alignMain: 'start', alignCross: 'stretch' } },
     fields: [
-      { target: 'content', key: 'activeIndex', label: 'Page affichée', kind: 'pageSelect' },
+      { target: 'content', key: 'activeIndex', label: 'Page de départ', kind: 'pageSelect' },
     ],
   },
   repeat: {
