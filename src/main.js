@@ -2,6 +2,7 @@
 import { appState, notifyChange, stepHistory, subscribeToChanges } from './model/store.js';
 import { startProjects } from './model/projects.js';
 import { closeWidgetRequestWindow, isWidgetRequestWindowOpen } from './ui/widgetRequestWindow.js';
+import { closeClearWindow, isClearWindowOpen } from './ui/clearWindow.js';
 import { closeExportWindow, isExportWindowOpen } from './ui/exportWindow.js';
 import { closeProjectsWindow, isProjectsWindowOpen } from './ui/projectsWindow.js';
 import { createTopBar, renderTopBar } from './ui/topBar.js';
@@ -26,6 +27,7 @@ function isTypingTarget(eventTarget) {
  * @param {KeyboardEvent} keyboardEvent événement
  */
 function handleKeyDown(keyboardEvent) {
+  if (isClearWindowOpen()) { if (keyboardEvent.key === 'Escape') closeClearWindow(); return; }
   if (isWidgetRequestWindowOpen()) { if (keyboardEvent.key === 'Escape') closeWidgetRequestWindow(); return; }
   if (isProjectsWindowOpen()) { if (keyboardEvent.key === 'Escape') { if (isExportWindowOpen()) closeExportWindow(); else closeProjectsWindow(); } return; }
   if (isTypingTarget(keyboardEvent.target)) return;

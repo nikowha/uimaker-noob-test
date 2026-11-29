@@ -10,6 +10,7 @@ import { fitScreenInView, zoomFromButton } from './canvasView.js';
 import { importFile, openProjectsWindow } from './projectsWindow.js';
 import { openExportWindow } from './exportWindow.js';
 import { openTestMode } from './testMode.js';
+import { openClearWindow } from './clearWindow.js';
 
 const ZOOM_STEP = 1.25;
 
@@ -108,17 +109,21 @@ export function renderTopBar() {
   projectsButton = createToolbarButton('folder-open', 'Projets', openProjectsWindow, 'Projets');
   projectsButton.classList.add('projects-button');
   updateSaveStatus();
+  const createSeparator = () => createElement('span', { className: 'top-separator' });
   topBarElement.replaceChildren(
     createToolbarButton('panel-left', 'Afficher / replier la fenêtre de gauche', () => document.body.classList.toggle('is-left-collapsed')),
+    createSeparator(),
     createElement('span', { className: 'app-title', text: 'UImaker_noob' }),
     projectsButton,
     projectNameInput,
     saveStatusButton,
-    createElement('span', { className: 'top-separator' }),
+    createSeparator(),
     screenSelect, addScreenSelect, themeSelect,
-    createElement('span', { className: 'top-separator' }),
+    createSeparator(),
     createToolbarButton('undo-2', 'Annuler (Ctrl+Z)', () => stepHistory(-1)),
     createToolbarButton('redo-2', 'Rétablir (Ctrl+Y)', () => stepHistory(1)),
+    createToolbarButton('eraser', 'Effacer le projet, l\'écran ou l\'area sélectionnée', openClearWindow, 'Clear'),
+    createSeparator(),
     createToolbarButton('zoom-out', 'Dézoomer', () => zoomFromButton(1 / ZOOM_STEP)),
     createToolbarButton('scan', 'Cadrer l\'écran', fitScreenInView),
     createToolbarButton('zoom-in', 'Zoomer', () => zoomFromButton(ZOOM_STEP)),
@@ -126,9 +131,12 @@ export function renderTopBar() {
       () => { appState.areIdsVisible = !appState.areIdsVisible; notifyChange(); }, appState.areIdsVisible ? 'ID' : 'ID off'),
     createElement('span', { className: 'top-spacer' }),
     createToolbarButton('play', 'Tester l\'UI (plein écran, manipulable, sans modifier le projet)', openTestMode, 'Tester'),
-    createToolbarButton('circle-question-mark', 'Aide : paramètres des widgets et des areas (nouvel onglet)', () => window.open('./help.html', '_blank')),
+    createSeparator(),
     createToolbarButton('file-down', 'Importer un fichier (ui.json, zip exporté ou projets .uimnoob)', importFile, 'Importer'),
     createToolbarButton('file-up', 'Exporter (zip ou ui.json, pour une autre session)', openExportWindow, 'Exporter'),
+    createSeparator(),
+    createToolbarButton('circle-question-mark', 'Aide : paramètres des widgets et des areas (nouvel onglet)', () => window.open('./help.html', '_blank')),
+    createSeparator(),
     createToolbarButton('panel-right', 'Afficher / replier la fenêtre de droite', () => document.body.classList.toggle('is-right-collapsed')),
     createSettingsButton(),
   );
