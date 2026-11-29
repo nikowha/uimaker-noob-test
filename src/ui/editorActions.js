@@ -248,7 +248,10 @@ export function placeLibraryItem(libraryItem, holderId, insertIndex, placement) 
     if (placement) { createdWidget.placement = placement; replaceFillSizeForFreeDrop(createdWidget); }
     if (insertWidget(uiDocument, holderId, createdWidget, insertIndex)) createdWidgetId = createdWidget.id;
   });
-  if (isPlaced && createdWidgetId) selectNode(createdWidgetId);
+  if (!isPlaced || !createdWidgetId) return;
+  // Un nouveau widget se place d'abord : l'outil revient à « Déplacer ».
+  appState.widgetTool = 'move';
+  selectNode(createdWidgetId);
 }
 
 /**

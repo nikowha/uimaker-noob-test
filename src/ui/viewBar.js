@@ -4,6 +4,13 @@ import { createElement } from '../utils/dom.js';
 import { appState, notifyChange } from '../model/store.js';
 import { buildNodeIndex } from '../model/document.js';
 import { createSelectElement } from './fields.js';
+import { getIconSvg } from '../render/iconLibrary.js';
+
+/** Outils du canevas : ce que fait un glisser sur un widget. */
+const WIDGET_TOOLS = [
+  { value: 'move', icon: 'move', title: 'Déplacer : glisser un widget le déplace (outil par défaut pour un nouveau widget)' },
+  { value: 'resize', icon: 'scaling', title: 'Redimensionner : glisser un widget change sa taille (coin bas-droit), poignées visibles' },
+];
 
 /** Valeur du menu pour « les états réglés sur l'instance ». */
 const INSTANCE_STATES_VALUE = 'instance';
@@ -140,6 +147,12 @@ export function renderViewBar() {
     : viewContext?.kind === 'states' ? createStatesControls(viewContext.node)
       : [Object.assign(createSelectElement('', [{ value: '', label: '' }], () => {}), { disabled: true, title: 'Sélectionne une pile de pages, des onglets qui la pilotent, ou un module à états' })];
   barElement.replaceChildren(...[
+    ...WIDGET_TOOLS.map((tool) => createElement('button', {
+      className: `view-bar-tool${appState.widgetTool === tool.value ? ' is-active' : ''}`, html: getIconSvg(`lucide:${tool.icon}`),
+      attributes: { type: 'button', title: tool.title, 'aria-pressed': String(appState.widgetTool === tool.value) },
+      on: { click: () => { appState.widgetTool = tool.value; notifyChange(); } },
+    })),
+    createElement('span', { className: 'view-bar-separator' }),
     createElement('span', { className: 'view-bar-title', text: 'Afficher' }),
     ...controls,
     viewContext ? createElement('button', { text: 'Reset', attributes: { type: 'button', title: 'Remet les pages de départ et les états réglés', disabled: !hasChoices }, on: { click: () => {

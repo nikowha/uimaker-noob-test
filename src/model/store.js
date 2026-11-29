@@ -79,7 +79,8 @@ export const appState = {
   leftPanelSection: 'properties',
   parameterTab: 'properties', // onglet des paramètres de la sélection : properties, look ou interaction
   rightPanelSection: 'widgets',
-  isAppSettingsOpen: false,  // réglages de l'app affichés dans la fenêtre de droite (icône en haut à droite)
+  isAppSettingsOpen: false,
+  widgetTool: 'move',        // outil du canevas : 'move' (glisser = déplacer) ou 'resize' (glisser = redimensionner, poignées visibles)  // réglages de l'app affichés dans la fenêtre de droite (icône en haut à droite)
 };
 
 const undoStack = [];

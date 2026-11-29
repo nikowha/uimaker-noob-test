@@ -106,7 +106,7 @@ function buildWidgetHandles(screenElement) {
       className: `editor-widget-handle${isSelected ? ' is-selected' : ''}`, text: widgetId,
       dataset: { handleWidgetId: widgetId }, style: { left: `${widgetBox.x}px`, top: `${widgetBox.y}px` },
     }));
-    if (!isSelected) continue;
+    if (!isSelected || appState.widgetTool !== 'resize') continue;
     for (const resizeDirection of RESIZE_DIRECTIONS) {
       const handleX = widgetBox.x + (resizeDirection.includes('w') ? 0 : resizeDirection.includes('e') ? widgetBox.width : widgetBox.width / 2);
       const handleY = widgetBox.y + (resizeDirection.includes('n') ? 0 : resizeDirection.includes('s') ? widgetBox.height : widgetBox.height / 2);
@@ -508,6 +508,18 @@ function createWidgetGesture(widgetId, pointerEvent) {
 }
 
 /**
+ * Geste sur le corps d'un widget, selon l'outil : déplacer, ou redimensionner par le coin bas-droit.
+ * @param {string} widgetId widget
+ * @param {PointerEvent} pointerEvent pointerdown
+ * @returns {object} geste en attente (devient un vrai geste après le seuil, sinon un simple choix)
+ */
+function createWidgetBodyGesture(widgetId, pointerEvent) {
+  if (appState.widgetTool !== 'resize') return createWidgetGesture(widgetId, pointerEvent);
+  const bottomRightCorner = { dataset: { resizeWidgetId: widgetId, resizeDirection: 'se' } };
+  return { ...createResizeGesture(bottomRightCorner, pointerEvent), kind: 'pendingResize' };
+}
+
+/**
  * Termine le déplacement d'un widget : même area libre → décalage ; sinon nouvelle place.
  * @param {object} widgetGesture geste
  * @param {number} clientX position finale
@@ -572,14 +584,23 @@ function handlePointerDown(pointerEvent) {
   const handleElement = pointerEvent.target instanceof Element ? pointerEvent.target.closest('.editor-widget-handle, .editor-resize-handle') : null;
   if (handleElement?.dataset.resizeWidgetId) { currentGesture = createResizeGesture(handleElement, pointerEvent); setGestureActive(true); return; }
   if (handleElement?.dataset.handleWidgetId) { currentGesture = createWidgetGesture(handleElement.dataset.handleWidgetId, pointerEvent); return; }
-  if (pointerEvent.pointerType === 'touch') { currentGesture = { kind: 'pendingTouch', target: pointerEvent.target, ...startPoint }; return; }
+  if (pointerEvent.pointerType === 'touch') {
+    const touchedNodeId = appState.armedLibraryItem ? null : findHitNodeId(pointerEvent.target);
+    // Au doigt, seul le widget sélectionné se déplace ou se redimensionne : ailleurs, glisser déplace la vue.
+    if (touchedNodeId && touchedNodeId === appState.selectedId && buildNodeIndex(appState.uiDocument).get(touchedNodeId)?.kind === 'widget') {
+      currentGesture = createWidgetBodyGesture(touchedNodeId, pointerEvent);
+      return;
+    }
+    currentGesture = { kind: 'pendingTouch', target: pointerEvent.target, ...startPoint };
+    return;
+  }
   if (pointerEvent.button === 1 || pointerEvent.button === 2) { currentGesture = { kind: 'pan', ...startPoint }; return; }
   if (appState.armedLibraryItem) { currentGesture = { kind: 'pendingPlace', ...startPoint }; return; }
   const splitterElement = pointerEvent.target instanceof Element ? pointerEvent.target.closest('.ui-splitter') : null;
   if (splitterElement) { currentGesture = createSplitterGesture(splitterElement, pointerEvent); setGestureActive(true); return; }
   const hitNodeId = findHitNodeId(pointerEvent.target);
   const hitRecord = hitNodeId ? buildNodeIndex(appState.uiDocument).get(hitNodeId) : null;
-  if (hitRecord?.kind === 'widget') { currentGesture = createWidgetGesture(hitNodeId, pointerEvent); return; }
+  if (hitRecord?.kind === 'widget') { currentGesture = createWidgetBodyGesture(hitNodeId, pointerEvent); return; }
   currentGesture = { kind: hitNodeId ? 'pendingSelect' : 'pendingBackground', hitNodeId, ...startPoint };
 }
 
@@ -618,6 +639,9 @@ function handlePointerMove(pointerEvent) {
     currentGesture.lastX = pointerEvent.clientX;
     currentGesture.lastY = pointerEvent.clientY;
     applyViewTransform();
+  } else if (currentGesture.kind === 'pendingResize' && movedDistance > DRAG_THRESHOLD_PIXELS) {
+    currentGesture.kind = 'resize';
+    setGestureActive(true);
   } else if (currentGesture.kind === 'pendingWidget' && movedDistance > DRAG_THRESHOLD_PIXELS) {
     currentGesture.kind = 'dragWidget';
     currentGesture.widgetElement.classList.add('is-dragging');
@@ -666,7 +690,7 @@ function handlePointerEnd(pointerEvent) {
     else selectNode(findHitNodeId(finishedGesture.target));
   } else if (finishedGesture.kind === 'pendingPlace') {
     placeArmedItemAt(pointerEvent.clientX, pointerEvent.clientY);
-  } else if (finishedGesture.kind === 'pendingSelect' || finishedGesture.kind === 'pendingWidget') {
+  } else if (finishedGesture.kind === 'pendingSelect' || finishedGesture.kind === 'pendingWidget' || finishedGesture.kind === 'pendingResize') {
     selectNode(finishedGesture.hitNodeId ?? finishedGesture.widgetId);
   } else if (finishedGesture.kind === 'pendingBackground') {
     selectNode(null);
@@ -675,6 +699,7 @@ function handlePointerEnd(pointerEvent) {
   } else if (finishedGesture.kind === 'splitter') {
     commitSplitterGesture(finishedGesture);
   } else if (finishedGesture.kind === 'resize') {
+    if (finishedGesture.widgetId !== appState.selectedId) appState.selectedId = finishedGesture.widgetId;
     commitResizeGesture(finishedGesture);
     if (finishedGesture.newPreviousSize === null) selectNode(finishedGesture.splitParentId);
   }
