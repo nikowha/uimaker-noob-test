@@ -138,7 +138,7 @@ code { font: 11px ui-monospace, "Cascadia Mono", Consolas, monospace; color: #9e
 .view-bar-label.is-muted { color: var(--editor-text-muted); }
 .view-bar select, .view-bar button { min-height: var(--touch-target); max-width: 260px; }
 .view-bar select:disabled { min-width: 120px; }
-.view-bar button:last-child:not(.view-bar-tool) { margin-left: auto; }
+.view-bar-spacer { flex: 1; }
 .view-bar-tool { display: inline-flex; align-items: center; justify-content: center; min-width: var(--touch-target); padding: 0; }
 .view-bar-tool svg { width: 18px; height: 18px; }
 .view-bar-tool.is-active { background: var(--editor-accent); border-color: var(--editor-accent); color: #fff; }

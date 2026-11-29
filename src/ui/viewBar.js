@@ -147,12 +147,6 @@ export function renderViewBar() {
     : viewContext?.kind === 'states' ? createStatesControls(viewContext.node)
       : [Object.assign(createSelectElement('', [{ value: '', label: '' }], () => {}), { disabled: true, title: 'Sélectionne une pile de pages, des onglets qui la pilotent, ou un module à états' })];
   barElement.replaceChildren(...[
-    ...WIDGET_TOOLS.map((tool) => createElement('button', {
-      className: `view-bar-tool${appState.widgetTool === tool.value ? ' is-active' : ''}`, html: getIconSvg(`lucide:${tool.icon}`),
-      attributes: { type: 'button', title: tool.title, 'aria-pressed': String(appState.widgetTool === tool.value) },
-      on: { click: () => { appState.widgetTool = tool.value; notifyChange(); } },
-    })),
-    createElement('span', { className: 'view-bar-separator' }),
     createElement('span', { className: 'view-bar-title', text: 'Afficher' }),
     ...controls,
     viewContext ? createElement('button', { text: 'Reset', attributes: { type: 'button', title: 'Remet les pages de départ et les états réglés', disabled: !hasChoices }, on: { click: () => {
@@ -161,6 +155,13 @@ export function renderViewBar() {
       lastRevealedSelectionId = selectedId;
       notifyChange();
     } } }) : null,
+    createElement('span', { className: 'view-bar-spacer' }),
+    createElement('span', { className: 'view-bar-separator' }),
+    ...WIDGET_TOOLS.map((tool) => createElement('button', {
+      className: `view-bar-tool${appState.widgetTool === tool.value ? ' is-active' : ''}`, html: getIconSvg(`lucide:${tool.icon}`),
+      attributes: { type: 'button', title: tool.title, 'aria-pressed': String(appState.widgetTool === tool.value) },
+      on: { click: () => { appState.widgetTool = tool.value; notifyChange(); } },
+    })),
   ].filter(Boolean));
 }
 
