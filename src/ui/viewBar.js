@@ -98,11 +98,11 @@ function createPagesControls(pageStack) {
   const choices = pageStack.children.map((page, pageIndex) => ({ value: String(pageIndex),
     label: `Page ${pageIndex + 1} · ${page.name}${pageIndex === startIndex ? ' (départ)' : ''}` }));
   return [
-    createElement('span', { className: 'view-bar-label', text: `Pile ${pageStack.name}` }),
     createSelectElement(String(Math.min(getShownPageIndex(pageStack), pageStack.children.length - 1)), choices, (value) => {
       appState.viewChoices.pages.set(pageStack.id, Number(value));
       notifyChange();
     }),
+    createElement('span', { className: 'view-bar-label', text: `Pile ${pageStack.name}` }),
   ];
 }
 
@@ -119,12 +119,12 @@ function createStatesControls(instance) {
   const choices = [{ value: INSTANCE_STATES_VALUE, label: `Comme réglé (${instanceStateNames.join(', ') || 'normal'})` }, { value: NORMAL_STATE_VALUE, label: 'Normal' },
     ...module.states.map((state) => ({ value: state.id, label: `État : ${state.name}` }))];
   return [
-    createElement('span', { className: 'view-bar-label', text: `${instance.name} (module ${module.name})` }),
     createSelectElement(currentValue, choices, (value) => {
       if (value === INSTANCE_STATES_VALUE) appState.viewChoices.states.delete(instance.id);
       else appState.viewChoices.states.set(instance.id, value === NORMAL_STATE_VALUE ? [] : [value]);
       notifyChange();
     }),
+    createElement('span', { className: 'view-bar-label', text: `${instance.name} (module ${module.name})` }),
   ];
 }
 
@@ -138,9 +138,8 @@ export function renderViewBar() {
   const hasChoices = viewChoices.pages.size + viewChoices.states.size > 0;
   const controls = viewContext?.kind === 'pages' ? createPagesControls(viewContext.node)
     : viewContext?.kind === 'states' ? createStatesControls(viewContext.node)
-      : [createElement('span', { className: 'view-bar-label is-muted', text: 'Sélectionne une pile de pages, des onglets qui la pilotent, ou un module à états' }),
-        Object.assign(createSelectElement('', [{ value: '', label: '— rien à choisir —' }], () => {}), { disabled: true })];
-  barElement.replaceChildren(
+      : [Object.assign(createSelectElement('', [{ value: '', label: '' }], () => {}), { disabled: true, title: 'Sélectionne une pile de pages, des onglets qui la pilotent, ou un module à états' })];
+  barElement.replaceChildren(...[
     createElement('span', { className: 'view-bar-title', text: 'Afficher' }),
     ...controls,
     viewContext ? createElement('button', { text: 'Reset', attributes: { type: 'button', title: 'Remet les pages de départ et les états réglés', disabled: !hasChoices }, on: { click: () => {
@@ -149,7 +148,7 @@ export function renderViewBar() {
       lastRevealedSelectionId = selectedId;
       notifyChange();
     } } }) : null,
-  );
+  ].filter(Boolean));
 }
 
 /**
