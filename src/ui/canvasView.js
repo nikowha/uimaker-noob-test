@@ -276,7 +276,7 @@ export function renderCanvasView() {
     dataset: { selectScreenId: screen.id },
   });
   const screenElement = renderScreen(appState.uiDocument, screen, {
-    themeId: appState.currentThemeId, isEditor: true, areIdsVisible: appState.areIdsVisible, selectedId: appState.selectedId, viewChoices: appState.viewChoices,
+    themeId: appState.currentThemeId, isEditor: true, areIdsVisible: appState.areIdsVisible, areOutlinesVisible: appState.areOutlinesVisible, selectedId: appState.selectedId, viewChoices: appState.viewChoices,
   });
   overlayElement = createElement('div', { className: 'editor-overlay' });
   stageElement.append(screenTitle, screenElement, overlayElement);

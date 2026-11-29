@@ -157,6 +157,12 @@ export function renderViewBar() {
     } } }) : null,
     createElement('span', { className: 'view-bar-spacer' }),
     createElement('span', { className: 'view-bar-separator' }),
+    createElement('button', {
+      className: `view-bar-tool${appState.areOutlinesVisible ? ' is-outline-active' : ''}`, html: getIconSvg('lucide:square-dashed'),
+      attributes: { type: 'button', title: appState.areOutlinesVisible ? 'Masquer les contours des areas et des conteneurs' : 'Afficher les contours des areas et des conteneurs (pointillés verts, édition seulement)', 'aria-pressed': String(appState.areOutlinesVisible) },
+      on: { click: () => { appState.areOutlinesVisible = !appState.areOutlinesVisible; notifyChange(); } },
+    }),
+    createElement('span', { className: 'view-bar-separator' }),
     ...WIDGET_TOOLS.map((tool) => createElement('button', {
       className: `view-bar-tool${appState.widgetTool === tool.value ? ' is-active' : ''}`, html: getIconSvg(`lucide:${tool.icon}`),
       attributes: { type: 'button', title: tool.title, 'aria-pressed': String(appState.widgetTool === tool.value) },

@@ -75,6 +75,7 @@ export const appState = {
   armedLibraryItem: null,    // { kind: 'widget'|'module'|'libraryModule'|'icon', value } en attente d'un tap sur le canevas
   isScrubbing: false,        // vrai pendant qu'on change une valeur en glissant (la fenêtre de gauche ne se redessine pas)
   areIdsVisible: true,
+  areOutlinesVisible: true,  // contours d'édition des areas et des conteneurs (invisibles dans l'app)
   copiedAppearance: null,
   leftPanelSection: 'properties',
   parameterTab: 'properties', // onglet des paramètres de la sélection : properties, look ou interaction

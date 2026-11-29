@@ -10,6 +10,7 @@
   --editor-accent: #4c8dff;
   --editor-danger: #e5484d;
   --editor-selection: #ffb224;
+  --editor-outline: #2fd4a7;   /* contours d'édition des areas et conteneurs (différent de la sélection) */
   --top-bar-height: 48px;
   --side-panel-width: 280px;
   --touch-target: 36px;
@@ -141,6 +142,7 @@ code { font: 11px ui-monospace, "Cascadia Mono", Consolas, monospace; color: #9e
 .view-bar-spacer { flex: 1; }
 .view-bar-tool { display: inline-flex; align-items: center; justify-content: center; min-width: var(--touch-target); padding: 0; }
 .view-bar-tool svg { width: 18px; height: 18px; }
+.view-bar-tool.is-outline-active { color: var(--editor-outline); border-color: var(--editor-outline); }
 .view-bar-tool.is-active { background: var(--editor-accent); border-color: var(--editor-accent); color: #fff; }
 .view-bar-separator { width: 1px; align-self: stretch; margin: 6px 2px; background: var(--editor-border); }
 .canvas-viewport {
@@ -261,6 +263,7 @@ code { font: 11px ui-monospace, "Cascadia Mono", Consolas, monospace; color: #9e
 .field-label.is-scrubbable { cursor: ns-resize; touch-action: none; -webkit-user-select: none; user-select: none; text-decoration: underline dotted #ffffff40; }
 .field-label.is-scrubbing { color: var(--editor-accent); }
 .ui-area.is-leaf:hover { box-shadow: inset 0 0 0 1px #ffffff30; }
+.has-editor-outline { outline: calc(1px * var(--inverse-scale, 1)) dashed var(--editor-outline); outline-offset: calc(-1px * var(--inverse-scale, 1)); }
 .is-selected { outline: 2px solid var(--editor-selection) !important; outline-offset: -2px; z-index: 4; }
 .is-drop-target { box-shadow: inset 0 0 0 3px var(--editor-accent) !important; }
 .is-dragging { opacity: 0.6; pointer-events: none; z-index: 10; }

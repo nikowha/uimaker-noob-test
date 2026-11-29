@@ -139,11 +139,11 @@ function applyFreePlacement(element, widget) {
  * Crée un rendu d'écran.
  * @param {object} uiDocument document
  * @param {object} screen écran
- * @param {object} renderOptions { themeId, isEditor, areIdsVisible, selectedId, viewChoices } (viewChoices : pages et états choisis pour la vue)
+ * @param {object} renderOptions { themeId, isEditor, areIdsVisible, areOutlinesVisible, selectedId, viewChoices } (viewChoices : pages et états choisis pour la vue ; areOutlinesVisible : contours d'édition des areas et conteneurs)
  * @returns {HTMLElement} élément de l'écran
  */
 export function renderScreen(uiDocument, screen, renderOptions) {
-  const { themeId, isEditor, areIdsVisible, selectedId, viewChoices } = renderOptions;
+  const { themeId, isEditor, areIdsVisible, areOutlinesVisible, selectedId, viewChoices } = renderOptions;
   /** @param {object} instance instance @returns {object} instance avec les états choisis pour la vue */
   const withViewStates = (instance) => (viewChoices?.states.has(instance.id) ? { ...instance, activeStates: viewChoices.states.get(instance.id) } : instance);
 
@@ -159,6 +159,9 @@ export function renderScreen(uiDocument, screen, renderOptions) {
     if (!isEditor) return;
     if (node.id === selectedId) element.classList.add('is-selected');
     const isArea = !node.type;
+    // Contour d'édition : areas et widgets qui en contiennent d'autres (conteneur, pile de pages, barre d'outils, répétition).
+    const isHolder = isArea || Array.isArray(node.children) || node.type === 'repeat';
+    if (areOutlinesVisible && isHolder && !element.classList.contains('ui-component-instance')) element.classList.add('has-editor-outline');
     if (areIdsVisible && isArea) element.append(createElement('span', { className: 'editor-id-badge', text: node.id }));
   };
 
