@@ -139,11 +139,13 @@ function applyFreePlacement(element, widget) {
  * Crée un rendu d'écran.
  * @param {object} uiDocument document
  * @param {object} screen écran
- * @param {object} renderOptions { themeId, isEditor, areIdsVisible, selectedId }
+ * @param {object} renderOptions { themeId, isEditor, areIdsVisible, selectedId, viewChoices } (viewChoices : pages et états choisis pour la vue)
  * @returns {HTMLElement} élément de l'écran
  */
 export function renderScreen(uiDocument, screen, renderOptions) {
-  const { themeId, isEditor, areIdsVisible, selectedId } = renderOptions;
+  const { themeId, isEditor, areIdsVisible, selectedId, viewChoices } = renderOptions;
+  /** @param {object} instance instance @returns {object} instance avec les états choisis pour la vue */
+  const withViewStates = (instance) => (viewChoices?.states.has(instance.id) ? { ...instance, activeStates: viewChoices.states.get(instance.id) } : instance);
 
   /**
    * Ajoute le badge d'ID et l'état sélectionné à un élément de l'éditeur.
@@ -189,7 +191,7 @@ export function renderScreen(uiDocument, screen, renderOptions) {
       if (!module || parentModuleIds.includes(widget.moduleId)) {
         renderedWidget = { ...widget, type: 'placeholder', content: { description: `Module ${widget.moduleId} ${module ? 'qui se contient lui-même' : 'introuvable'}` } };
       } else {
-        const instanceRoot = resolveInstanceRoot(uiDocument, widget);
+        const instanceRoot = resolveInstanceRoot(uiDocument, withViewStates(widget));
         const instanceElement = renderWidget(instanceRoot, parentLayout, true, [...parentModuleIds, widget.moduleId]);
         instanceElement.classList.add('ui-component-instance');
         decorateEditorElement(instanceElement, widget, isInsideInstance);
@@ -208,7 +210,7 @@ export function renderScreen(uiDocument, screen, renderOptions) {
       applyWidgetLayout(widgetElement, renderedWidget.widgetLayout);
       if (renderedWidget.content?.title) widgetElement.append(createElement('div', { className: 'uiw-container-title', text: renderedWidget.content.title }));
       const isPageStack = renderedWidget.type === 'pageStack';
-      const activePageIndex = Math.max(0, Math.min(renderedWidget.content?.activeIndex ?? 0, renderedWidget.children.length - 1));
+      const activePageIndex = Math.max(0, Math.min(viewChoices?.pages.get(widget.id) ?? renderedWidget.content?.activeIndex ?? 0, renderedWidget.children.length - 1));
       renderedWidget.children.forEach((childWidget, childIndex) => {
         const childElement = renderWidget(childWidget, renderedWidget.widgetLayout, isInsideInstance || isRepeat, parentModuleIds);
         if (isPageStack && childIndex !== activePageIndex) childElement.style.display = 'none';
@@ -241,7 +243,7 @@ export function renderScreen(uiDocument, screen, renderOptions) {
     if (area.moduleId) {
       const module = uiDocument.modules[area.moduleId];
       const isUsable = module && !parentModuleIds.includes(area.moduleId);
-      const instanceRoot = isUsable ? resolveInstanceRoot(uiDocument, area) : { widgetLayout: { mode: 'free' },
+      const instanceRoot = isUsable ? resolveInstanceRoot(uiDocument, withViewStates(area)) : { widgetLayout: { mode: 'free' },
         widgets: [{ id: '', name: area.name, type: 'placeholder', placement: { anchor: 'stretch', x: 0, y: 0 },
           content: { description: `Module ${area.moduleId} ${module ? 'qui se contient lui-même' : 'introuvable'}` } }] };
       const instanceElement = renderArea({ ...instanceRoot, sizing: area.sizing, resizableSplitter: area.resizableSplitter }, parentSplit, true, [...parentModuleIds, area.moduleId]);

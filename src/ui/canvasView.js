@@ -8,6 +8,7 @@ import { buildNodeIndex, createModuleScreen, isWidgetHolder } from '../model/doc
 import { renderScreen } from '../render/screenRenderer.js';
 import { applyModuleOverrides, countModuleInstances } from '../model/modules.js';
 import { createSelectElement } from './fields.js';
+import { createViewBar, renderViewBar } from './viewBar.js';
 import { closeModuleEditor, moveWidget, placeLibraryItem } from './editorActions.js';
 
 const DRAG_THRESHOLD_PIXELS = 6;
@@ -266,6 +267,7 @@ function renderModuleBanner() {
 export function renderCanvasView() {
   const screen = getCurrentScreen();
   renderModuleBanner();
+  renderViewBar();
   stageElement.replaceChildren();
   if (!screen) return;
   const screenTitle = createElement('div', {
@@ -274,7 +276,7 @@ export function renderCanvasView() {
     dataset: { selectScreenId: screen.id },
   });
   const screenElement = renderScreen(appState.uiDocument, screen, {
-    themeId: appState.currentThemeId, isEditor: true, areIdsVisible: appState.areIdsVisible, selectedId: appState.selectedId,
+    themeId: appState.currentThemeId, isEditor: true, areIdsVisible: appState.areIdsVisible, selectedId: appState.selectedId, viewChoices: appState.viewChoices,
   });
   overlayElement = createElement('div', { className: 'editor-overlay' });
   stageElement.append(screenTitle, screenElement, overlayElement);
@@ -704,7 +706,7 @@ export function zoomFromButton(zoomFactor) {
 }
 
 /**
- * Crée la fenêtre centrale.
+ * Crée la fenêtre centrale (barre d'affichage + canevas).
  * @returns {HTMLElement} élément
  */
 export function createCanvasView() {
@@ -718,5 +720,5 @@ export function createCanvasView() {
   } }, [stageElement, moduleBannerElement]);
   new ResizeObserver(() => { if (!currentGesture) fitScreenInView(); }).observe(viewportElement);
   viewportElement.addEventListener('scroll', () => { viewportElement.scrollLeft = 0; viewportElement.scrollTop = 0; });
-  return viewportElement;
+  return createElement('div', { className: 'canvas-column' }, [createViewBar(), viewportElement]);
 }

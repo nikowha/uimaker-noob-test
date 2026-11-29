@@ -71,6 +71,7 @@ export const appState = {
   editedStateId: null,       // état du module en cours d'édition (null = apparence normale)
   parentModuleIds: [],       // modules d'où l'on vient (édition d'un module dans un module)
   currentThemeId: null,
+  viewChoices: { pages: new Map(), states: new Map() }, // menu « Afficher » : page d'une pile, états d'une instance (vue seulement)
   armedLibraryItem: null,    // { kind: 'widget'|'module'|'libraryModule'|'icon', value } en attente d'un tap sur le canevas
   isScrubbing: false,        // vrai pendant qu'on change une valeur en glissant (la fenêtre de gauche ne se redessine pas)
   areIdsVisible: true,
@@ -181,7 +182,7 @@ export function openDocument(uiDocument, isReadOnly) {
   activeHistoryGroup = null;
   lastHistoryGroup = null;
   Object.assign(appState, { uiDocument, isReadOnly, selectedId: null, editedModuleId: null, editedStateId: null, parentModuleIds: [],
-    armedLibraryItem: null, copiedAppearance: null, currentScreenId: uiDocument.screens[0].id, currentThemeId: uiDocument.project.defaultTheme });
+    armedLibraryItem: null, copiedAppearance: null, viewChoices: { pages: new Map(), states: new Map() }, currentScreenId: uiDocument.screens[0].id, currentThemeId: uiDocument.project.defaultTheme });
   notifyChange();
 }
 
