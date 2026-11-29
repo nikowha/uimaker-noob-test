@@ -96,7 +96,7 @@ export const WIDGET_TYPES = {
     label: 'Liste déroulante', libraryIcon: 'chevrons-up-down',
     defaults: { name: 'Dropdown', content: { options: ['Option 1', 'Option 2'], selectedIndex: 0 }, size: { width: 'fill', height: 32 } },
     fields: [
-      { target: 'content', key: 'options', label: 'Options (une par ligne)', kind: 'lines' },
+      { target: 'content', key: 'options', label: 'Options', kind: 'lines', selectionKey: 'selectedIndex' },
       { target: 'content', key: 'selectedIndex', label: 'Choisie (index)', kind: 'number', isInteger: true, getLimits: (content) => ({ min: 0, max: lastIndex(content.options) }) },
     ],
   },
@@ -105,7 +105,7 @@ export const WIDGET_TYPES = {
     defaults: { name: 'ItemList', content: { items: [{ label: 'Item 1', icon: '' }, { label: 'Item 2', icon: '' }, { label: 'Item 3', icon: '' }], selectedIndex: 0, scroll: 'auto' },
       size: { width: 'fill', height: 120 } },
     fields: [
-      { target: 'content', key: 'items', label: 'Éléments (un par ligne)', kind: 'itemLines' },
+      { target: 'content', key: 'items', label: 'Éléments', kind: 'itemLines', selectionKey: 'selectedIndex', allowsNoSelection: true },
       { target: 'content', key: 'selectedIndex', label: 'Sélection (index, -1 = aucune)', kind: 'number', isInteger: true, getLimits: (content) => ({ min: -1, max: (content.items ?? []).length - 1 }) },
       { target: 'content', key: 'controlsPageStack', label: 'Pilote la pile de pages', kind: 'pageStackRef' },
     ],
@@ -118,8 +118,8 @@ export const WIDGET_TYPES = {
         headerVisible: true, selectedRow: 0, striped: true },
       size: { width: 'fill', height: 160 } },
     fields: [
-      { target: 'content', key: 'columns', label: 'Colonnes (Nom | largeur)', kind: 'tableColumns' },
-      { target: 'content', key: 'rows', label: 'Lignes (cellules séparées par |)', kind: 'tableRows' },
+      { target: 'content', key: 'columns', label: 'Colonnes (nom, largeur : fill ou un nombre)', kind: 'tableColumns' },
+      { target: 'content', key: 'rows', label: 'Lignes', kind: 'tableRows', selectionKey: 'selectedRow', allowsNoSelection: true },
       { target: 'content', key: 'headerVisible', label: 'En-tête visible', kind: 'checkbox' },
       { target: 'content', key: 'striped', label: 'Lignes alternées', kind: 'checkbox' },
       { target: 'content', key: 'selectedRow', label: 'Ligne sélectionnée (-1 = aucune)', kind: 'number', isInteger: true, getLimits: (content) => ({ min: -1, max: (content.rows ?? []).length - 1 }) },
@@ -137,7 +137,7 @@ export const WIDGET_TYPES = {
     label: 'Onglets', libraryIcon: 'panels-top-left',
     defaults: { name: 'Tabs', content: { tabs: [{ label: 'Tab 1', icon: '' }, { label: 'Tab 2', icon: '' }], selectedIndex: 0 }, size: { width: 'fill', height: 32 } },
     fields: [
-      { target: 'content', key: 'tabs', label: 'Onglets (un par ligne)', kind: 'itemLines' },
+      { target: 'content', key: 'tabs', label: 'Onglets', kind: 'itemLines', selectionKey: 'selectedIndex' },
       { target: 'content', key: 'selectedIndex', label: 'Onglet actif (index)', kind: 'number', isInteger: true, getLimits: (content) => ({ min: 0, max: lastIndex(content.tabs) }) },
       { target: 'content', key: 'controlsPageStack', label: 'Pilote la pile de pages', kind: 'pageStackRef' },
     ],

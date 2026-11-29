@@ -12,6 +12,7 @@ import { buildNodeIndex, computeNodePath, countStyleUsers, createId, createModul
 import { addModuleState, canRepeatModuleIn, countModuleInstances, deleteModuleState, getRepeatCount, isModuleUpdateAvailable, listInstanceNodes } from '../model/modules.js';
 import { getLibraryEntry } from '../io/moduleLibrary.js';
 import { getIconSvg } from '../render/iconLibrary.js';
+import { createListEditor } from './listEditor.js';
 import {
   createButtonRow, createCheckboxField, createColorField, createInfoRow, createNumberField, createPanelSection,
   createSelectElement, createSelectField, createSidesField, createSizeField, createTextField,
@@ -305,7 +306,58 @@ function canRepeatModule(widgetId, moduleId) {
  */
 function getWidgetFields(widget) {
   if (widget.type === 'customWidget') return getCustomWidgetFields(appState.uiDocument.customWidgets?.[widget.customWidgetId]);
-  return WIDGET_TYPES[widget.type]?.fields ?? [];
+  const catalogFields = WIDGET_TYPES[widget.type]?.fields ?? [];
+  // L'index choisi se règle avec le ● de l'éditeur de liste : pas de champ chiffré en plus.
+  const listSelectionKeys = new Set(catalogFields.map((fieldDefinition) => fieldDefinition.selectionKey).filter(Boolean));
+  return catalogFields.filter((fieldDefinition) => !listSelectionKeys.has(fieldDefinition.key));
+}
+
+/**
+ * Éditeur ligne par ligne d'un champ liste (options, éléments, onglets, colonnes, lignes de tableau).
+ * @param {object} widget widget
+ * @param {object} fieldDefinition champ (kind lines / itemLines / tableColumns / tableRows, selectionKey éventuel)
+ * @param {(mutateNode: (node: object) => void) => void} updateWidget applique une modification
+ * @returns {HTMLElement} éditeur
+ */
+function createWidgetListField(widget, fieldDefinition, updateWidget) {
+  const content = widget.content ?? {};
+  const entries = content[fieldDefinition.key] ?? [];
+  const { selectionKey } = fieldDefinition;
+  const commitList = (newEntries, newSelectedIndex) => updateWidget((targetWidget) => {
+    targetWidget.content ??= {};
+    targetWidget.content[fieldDefinition.key] = newEntries;
+    if (selectionKey) targetWidget.content[selectionKey] = newSelectedIndex;
+    limitWidgetNumbers(targetWidget);
+  });
+  const commonOptions = {
+    label: fieldDefinition.label, entries, onCommit: commitList,
+    selectedIndex: selectionKey ? (content[selectionKey] ?? (fieldDefinition.allowsNoSelection ? -1 : 0)) : null,
+    allowsNoSelection: Boolean(fieldDefinition.allowsNoSelection),
+    selectionTitle: fieldDefinition.allowsNoSelection ? 'Entrée choisie (appuie de nouveau pour n\'en choisir aucune)' : 'Entrée choisie',
+  };
+  switch (fieldDefinition.kind) {
+    case 'lines': return createListEditor({ ...commonOptions, cells: [{ kind: 'text', placeholder: 'Texte' }],
+      readCell: (entry) => entry, writeCell: (_, __, value) => value, createEntry: (entryCount) => `Option ${entryCount + 1}` });
+    case 'itemLines': return createListEditor({ ...commonOptions, cells: [{ kind: 'icon', placeholder: 'icône' }, { kind: 'text', placeholder: 'Texte' }],
+      readCell: (entry, cellIndex) => (cellIndex === 0 ? entry.icon ?? '' : entry.label ?? ''),
+      writeCell: (entry, cellIndex, value) => (cellIndex === 0 ? { ...entry, icon: value } : { ...entry, label: value }),
+      createEntry: (entryCount) => ({ label: `${fieldDefinition.key === 'tabs' ? 'Tab' : 'Item'} ${entryCount + 1}`, icon: '' }) });
+    case 'tableColumns': return createListEditor({ ...commonOptions, cells: [{ kind: 'text', placeholder: 'Nom' }, { kind: 'text', placeholder: 'fill' }],
+      readCell: (entry, cellIndex) => (cellIndex === 0 ? entry.label ?? '' : String(entry.width ?? 'fill')),
+      writeCell: (entry, cellIndex, value) => (cellIndex === 0 ? { ...entry, label: value }
+        : { ...entry, width: /^\d+$/.test(value.trim()) ? Number(value.trim()) : 'fill' }),
+      createEntry: (entryCount) => ({ label: `Column ${entryCount + 1}`, width: 'fill' }) });
+    case 'tableRows': {
+      const columns = content.columns ?? [];
+      const cellCount = Math.max(1, columns.length, ...entries.map((rowCells) => rowCells.length));
+      return createListEditor({ ...commonOptions,
+        cells: Array.from({ length: cellCount }, (_, cellIndex) => ({ kind: 'text', placeholder: columns[cellIndex]?.label ?? '', header: columns[cellIndex]?.label ?? `#${cellIndex + 1}` })),
+        readCell: (entry, cellIndex) => entry[cellIndex] ?? '',
+        writeCell: (entry, cellIndex, value) => { const rowCells = [...entry]; while (rowCells.length <= cellIndex) rowCells.push(''); rowCells[cellIndex] = value; return rowCells; },
+        createEntry: () => Array.from({ length: cellCount }, () => '') });
+    }
+    default: return null;
+  }
 }
 
 /**
@@ -379,13 +431,10 @@ function createWidgetContentField(widget, fieldDefinition, updateWidget = (mutat
       colorInput.value = currentValue ?? '#5B6B8C';
       return createElement('label', { className: 'field-row' }, [createElement('span', { className: 'field-label', text: fieldDefinition.label }), colorInput]);
     }
-    case 'lines': return createTextField(fieldDefinition.label, (currentValue ?? []).join('\n'), (linesText) => commitValue(linesText.split('\n').map((line) => line.trim()).filter(Boolean)), { isMultiline: true });
-    case 'itemLines': return createTextField(fieldDefinition.label,
-      (currentValue ?? []).map((item) => (item.icon ? `${item.label} | ${item.icon}` : item.label)).join('\n'),
-      (linesText) => commitValue(linesText.split('\n').map((line) => line.trim()).filter(Boolean).map((line, lineIndex) => {
-        const [itemLabel, itemIcon = ''] = line.split('|').map((part) => part.trim());
-        return { ...(currentValue?.[lineIndex] ?? {}), label: itemLabel, icon: itemIcon };
-      })), { isMultiline: true, placeholder: 'Texte | lucide:icone' });
+    case 'lines':
+    case 'itemLines':
+    case 'tableColumns':
+    case 'tableRows': return createWidgetListField(widget, fieldDefinition, updateWidget);
     case 'pageSelect': return createSelectField(fieldDefinition.label, String(currentValue ?? 0),
       (widget.children ?? []).map((pageWidget, pageIndex) => ({ value: String(pageIndex), label: `${pageIndex} · ${pageWidget.name} (${pageWidget.id})` })),
       (pageIndexText) => {
@@ -416,16 +465,6 @@ function createWidgetContentField(widget, fieldDefinition, updateWidget = (mutat
       return createElement('div', {}, [createElement('div', { className: 'field-label', text: fieldDefinition.label }), ...linkRows,
         createButtonRow([{ label: '+ Menu', onClick: () => commitValue([...menuLinks, { label: 'Menu', menuId: '' }]) }])]);
     }
-    case 'tableColumns': return createTextField(fieldDefinition.label,
-      (currentValue ?? []).map((column) => `${column.label} | ${column.width ?? 'fill'}`).join('\n'),
-      (linesText) => commitValue(linesText.split('\n').map((line) => line.trim()).filter(Boolean).map((line) => {
-        const [columnLabel, columnWidth = 'fill'] = line.split('|').map((part) => part.trim());
-        return { label: columnLabel, width: /^\d+$/.test(columnWidth) ? Number(columnWidth) : 'fill' };
-      })), { isMultiline: true, placeholder: 'Name | fill\nSize | 80' });
-    case 'tableRows': return createTextField(fieldDefinition.label,
-      (currentValue ?? []).map((rowCells) => rowCells.join(' | ')).join('\n'),
-      (linesText) => commitValue(linesText.split('\n').map((line) => line.trim()).filter(Boolean).map((line) => line.split('|').map((cell) => cell.trim()))),
-      { isMultiline: true, placeholder: 'Item A | Mesh | 12 MB' });
     case 'icon': {
       const previewElement = createElement('span', { className: 'icon-preview', html: getIconSvg(currentValue) });
       const textRow = createTextField(fieldDefinition.label, currentValue, (iconReference) => commitValue(iconReference.trim()), { placeholder: 'lucide:nom' });

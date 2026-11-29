@@ -95,6 +95,27 @@ code { font: 11px ui-monospace, "Cascadia Mono", Consolas, monospace; color: #9e
 .field-group > input[type="number"] { width: 60px; flex: none; }
 .color-swatch { flex: none; width: 18px; height: 18px; border-radius: 4px; border: 1px solid #555; }
 .icon-preview { display: inline-flex; margin-right: 4px; }
+.list-editor { margin: 6px 0 10px; }
+.list-editor-title { font-size: 12px; color: var(--editor-muted, #9aa0aa); margin-bottom: 4px; }
+.list-editor-row { display: grid; align-items: center; gap: 4px; margin: 3px 0; }
+.list-editor-row.is-chosen .list-editor-input { border-color: var(--editor-accent); }
+.list-editor-row.is-header { margin-bottom: 0; }
+.list-editor-header { font-size: 11px; color: var(--editor-muted, #9aa0aa); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.list-editor-input { width: 100%; min-width: 0; }
+.list-editor-icon-cell { display: flex; align-items: center; gap: 3px; min-width: 0; }
+.list-editor-icon-cell .icon-preview { flex: none; }
+.list-editor-choice { min-width: 24px; width: 24px; padding: 0; color: var(--editor-muted, #9aa0aa); }
+.list-editor-choice.is-active { color: var(--editor-accent); border-color: var(--editor-accent); }
+.list-editor-actions { display: flex; gap: 2px; }
+.list-editor-button { min-width: 26px; width: 26px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+.list-editor-button svg { width: 14px; height: 14px; }
+.list-editor-button:disabled { opacity: 0.35; cursor: default; }
+.list-editor-block { border: 1px solid var(--editor-border); border-radius: 6px; padding: 4px; margin: 4px 0; }
+.list-editor-block.is-chosen { border-color: var(--editor-accent); }
+.list-editor-block-top { display: flex; align-items: center; gap: 4px; }
+.list-editor-block-name { flex: 1; font-size: 12px; }
+.list-editor-add { display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; }
+.list-editor-add svg { width: 16px; height: 16px; }
 .field-row:has(.icon-preview) { grid-template-columns: 88px auto 1fr auto; }
 .button-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
 .list-row { display: flex; align-items: center; gap: 6px; padding: 4px; border-radius: 6px; }
