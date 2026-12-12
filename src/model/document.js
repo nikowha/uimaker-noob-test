@@ -1,10 +1,11 @@
 // Document UImaker_noob : données du projet au format « spec UI » + opérations (PROTOTYPE).
 // Le document en mémoire suit directement le format décrit dans UISPEC_GUIDE.md.
+import { normalizeDocumentSkins } from './skins.js';
 import { SCREEN_PRESETS, WIDGET_TYPES } from './catalog.js';
 import { checkDocumentCustomWidgets } from './customWidgets.js';
 
 export const UISPEC_FORMAT = 'uimaker-noob-uispec';
-export const UISPEC_FORMAT_VERSION = '0.4';
+export const UISPEC_FORMAT_VERSION = '0.5';
 export const GENERATOR_NAME = 'UImaker_noob prototype 0.1';
 
 const ID_PATTERN = /^([A-Z])(\d+)$/;
@@ -38,7 +39,7 @@ export function recomputeIdCounters(uiDocument) {
       Object.values(value).forEach(visitValue);
     }
   };
-  for (const collectionName of ['themes', 'colorVariables', 'styles', 'modules', 'menus', 'variables', 'customWidgets']) {
+  for (const collectionName of ['themes', 'colorVariables', 'styles', 'modules', 'menus', 'variables', 'customWidgets', 'skins']) {
     Object.keys(uiDocument[collectionName] ?? {}).forEach(registerId);
   }
   visitValue(uiDocument.screens);
@@ -125,7 +126,7 @@ export function createEmptyDocument() {
     format: UISPEC_FORMAT, formatVersion: UISPEC_FORMAT_VERSION, generator: GENERATOR_NAME,
     project: { name: 'MyApp', notes: '', defaultTheme: 'H1', idCounters: {},
       defaults: { areaSizing: { mode: 'fill' }, resizableSplitter: false } },
-    themes: {}, colorVariables: {}, styles: {}, icons: {}, modules: {}, customWidgets: {}, menus: {}, variables: {}, screens: [],
+    themes: {}, colorVariables: {}, styles: {}, icons: {}, modules: {}, customWidgets: {}, menus: {}, variables: {}, skins: {}, screens: [],
   };
   const themeId = createId(uiDocument, 'H');
   uiDocument.themes[themeId] = { name: 'Default' };
@@ -476,6 +477,7 @@ export function normalizeImportedDocument(importedValue) {
   for (const collectionName of ['themes', 'colorVariables', 'styles', 'icons', 'menus', 'variables']) uiDocument[collectionName] ??= {};
   migrateComponentsToModules(uiDocument);
   checkDocumentCustomWidgets(uiDocument);
+  normalizeDocumentSkins(uiDocument);
   if (Object.keys(uiDocument.themes).length === 0) uiDocument.themes.H1 = { name: 'Default' };
   if (!uiDocument.themes[uiDocument.project.defaultTheme]) uiDocument.project.defaultTheme = Object.keys(uiDocument.themes)[0];
   for (const record of buildNodeIndex(uiDocument).values()) {

@@ -1,6 +1,6 @@
 # Guide du format « spec UI » de UImaker_noob
 
-> **Brouillon v0.4 — 2026-11-25.** Le format peut encore changer avant la V1 de UImaker_noob.
+> **Brouillon v0.5 — 2026-12-12.** Le format peut encore changer avant la V1 de UImaker_noob.
 > Ce fichier s'adresse à **une autre session Claude** (ou à un humain) qui doit :
 > - **A.** lire un export de UImaker_noob pour **coder l'application** correspondante ;
 > - **B.** **générer** un `ui.json` que l'utilisateur ouvrira dans UImaker_noob pour l'ajuster.
@@ -72,7 +72,7 @@ pas une spec : demander l'export `ui.json`.
 ```jsonc
 {
   "format": "uimaker-noob-uispec",      // toujours cette valeur
-  "formatVersion": "0.4",
+  "formatVersion": "0.5",
   "generator": "UImaker_noob 0.1",       // ou le nom de la session / de l'outil qui a généré le fichier
   "project": {
     "name": "MyApp",
@@ -117,12 +117,65 @@ Les styles et les éléments utilisent la variable (`"$V1"`), et la couleur chan
 
 Une variable a **une valeur pour chaque thème** du projet.
 
-**Skin** (depuis le 2026-12-12, aperçu) : `project.skin` nomme la façon de dessiner les widgets : `default` (dessin neutre
-décrit dans ce guide), `mayaLike` (inspiré de Maya : gris moyen, boutons plats, champs creusés, sélection en ligne pleine,
-panneaux à barre de titre) ou `blenderLike` (inspiré de Blender : gris foncé, boutons arrondis à contour, curseur en champ
-rempli avec la valeur au centre, onglets arrondis en haut). `theme.brightness` (`dark` / `light`) dit quelle palette du
-skin va avec le thème. Les captures PNG du paquet montrent le skin. La description complète de chaque skin (règles et
-palettes) arrivera dans une prochaine version du format.
+Chaque thème peut dire s'il est sombre ou clair : `"brightness": "dark"` ou `"light"` (sert à choisir la palette du skin, § 4 bis).
+
+## 4 bis. Skin : la façon de dessiner les widgets
+
+Le projet a **un skin** : `project.skin` est la clé d'une entrée de `skins`. L'export y met toujours la définition complète
+du skin utilisé (skin fourni par UImaker_noob, ex. `"mayaLike"`, ou skin perso `"K1"`). **Dessine chaque widget selon ces
+règles** ; les tailles et positions restent celles des widgets (le skin ne change que le dessin). Les captures PNG du paquet
+montrent le résultat.
+
+```json
+"project": { "name": "MyApp", "defaultTheme": "H1", "skin": "K1" },
+"skins": {
+  "K1": {
+    "name": "Mon style", "basedOn": "blenderLike",
+    "shape": { "radius": 5, "panelRadius": 6, "fontFamily": "Inter, sans-serif", "fontSize": 12 },
+    "rules": { "button": "outlined", "field": "sunken", "slider": "filledField", "checkbox": "rounded",
+               "tabs": "raised", "selection": "solid", "container": "panel" },
+    "palettes": {
+      "dark":  { "background": "#303030", "surface": "#3D3D3D", "control": "#545454", "field": "#1D1D1D", "border": "#242424",
+                 "textMain": "#E6E6E6", "textMuted": "#A0A0A0", "accent": "#4772B3", "selection": "#334D80", "selectionText": "#FFFFFF" },
+      "light": { "…": "mêmes clés" }
+    }
+  }
+}
+```
+
+- **Palette** : le thème affiché choisit `palettes.dark` ou `palettes.light` selon son `brightness`. `background` = fond des
+  écrans, `surface` = panneaux, listes, tableaux, barres, `control` = boutons et contrôles, `field` = intérieur des champs,
+  `border` = bords, `textMain` / `textMuted` = texte normal / discret, `accent` = couleur active (case cochée, interrupteur,
+  remplissage du curseur), `selection` / `selectionText` = ligne sélectionnée (règle `solid`).
+- **Priorité des couleurs** : une couleur posée sur un widget, une area ou un style (`styleOverrides`, styles liés) passe
+  toujours devant le skin. Avec `default`, les variables de couleur nommées `background`, `surface`, `accent`… passent aussi
+  devant la palette ; avec un autre skin, la palette passe devant ces variables.
+- **shape** : `radius` = arrondi des contrôles en px, `panelRadius` = arrondi des conteneurs, `fontFamily` / `fontSize` = texte
+  par défaut (les rôles de texte `title`, `subtitle`… gardent leurs tailles).
+
+| Règle | Valeur | Dessin |
+|---|---|---|
+| `button` | `accent` | fond `accent`, texte blanc gras |
+| | `flat` | fond `control`, texte `textMain` normal |
+| | `outlined` | comme `flat` + contour 1 px `border` |
+| `field` | `outlined` | champ texte et liste déroulante : fond `surface`, contour `border` |
+| | `sunken` | champ texte : fond `field` sans contour ; liste déroulante : fond `control` |
+| `slider` | `track` | trait fin `border`, partie remplie `accent`, poignée ronde blanche |
+| | `filledField` | case de toute la taille du widget, fond `control`, remplie en `accent` jusqu'à la valeur, valeur écrite au centre, pas de poignée |
+| `checkbox` | `rounded` | carré arrondi ; `accent` quand coché |
+| | `square` | carré presque sans arrondi, fond `field` ; `accent` quand coché |
+| `tabs` | `underline` | onglet actif souligné de 2 px `accent` |
+| | `flat` | onglet actif sur fond `control`, sans trait |
+| | `raised` | onglets arrondis en haut sur fond `control` adouci ; actif = fond `surface` |
+| `selection` | `tint` | élément / ligne sélectionné : `accent` à 25 % |
+| | `solid` | élément / ligne sélectionné : fond `selection` plein, texte `selectionText` |
+| `container` | `outline` | contour 1 px `border`, fond transparent |
+| | `panel` | fond `surface` sans contour ; le titre devient une barre (fond entre `control` et `surface`) avec un triangle ▾ |
+
+Skins fournis : `default` (dessin neutre), `mayaLike` (inspiré de Maya), `blenderLike` (inspiré de Blender). Ce sont des
+inspirations : reproduis les formes et les couleurs, sans images ni logos de ces logiciels.
+
+Un skin seul peut aussi arriver dans un fichier `.uimskin` : `{ "format": "uimaker-noob-skin", "formatVersion": "1", "skin": { … } }`.
 
 ---
 
@@ -488,7 +541,7 @@ app existante, une capture d'écran ou une description).
 
 Règles :
 
-1. Commencer par `"format": "uimaker-noob-uispec"`, `"formatVersion": "0.4"` et remplir `"generator"`.
+1. Commencer par `"format": "uimaker-noob-uispec"`, `"formatVersion": "0.5"` et remplir `"generator"`.
 2. **ID** : uniques dans tout le fichier, avec le bon préfixe, numérotés à partir de 1 (`S1`, `A1`, `W1`…).
    Les ID internes aux `modules` sont aussi uniques dans le fichier.
 3. Chaque area est **soit découpée** (`split` + `children`), **soit une feuille** (`widgetLayout` + `widgets`).
@@ -513,7 +566,7 @@ chaque préfixe.
 ```json
 {
   "format": "uimaker-noob-uispec",
-  "formatVersion": "0.4",
+  "formatVersion": "0.5",
   "generator": "Claude session — example",
   "project": { "name": "TinyApp", "defaultTheme": "H1" },
   "themes": { "H1": { "name": "Dark" } },
@@ -551,6 +604,8 @@ chaque préfixe.
 ---
 
 ## Historique du format
+
+- **0.5** (2026-12-12) — `project.skin`, `skins` (`K` ou skin fourni), `theme.brightness` ; fichier `.uimskin`.
 
 - **0.4** (2026-11-25) — `customWidgets` (`X`), `customWidget`, déclencheurs `widget:…`, `amount: "{réglage}"`.
 - **0.3** (2026-11-24) — `repeat`, `states` / `activeStates` (`E`), `variables` (`D`), action `changeVariable`, `checkbox.appearance`.

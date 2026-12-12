@@ -131,6 +131,10 @@ code { font: 11px ui-monospace, "Cascadia Mono", Consolas, monospace; color: #9e
 .tree-row { display: flex; align-items: center; gap: 2px; min-height: 32px; padding-right: 6px; border-radius: 6px; cursor: pointer; white-space: nowrap; }
 .tree-row:hover { background: var(--editor-panel-raised); }
 .variable-row { display: grid; grid-template-columns: 1fr repeat(auto-fit, 44px); grid-auto-flow: column; gap: 4px; align-items: center; margin: 4px 0; }
+.skin-row { flex-wrap: wrap; }
+.skin-row-name { flex: 1 1 100%; font-weight: 600; }
+.skin-palette-row { display: grid; grid-template-columns: 1fr 52px 52px; gap: 4px; align-items: center; margin: 3px 0; }
+.skin-palette-row.is-header { color: var(--editor-text-muted); font-size: 11px; }
 .variable-row.is-header { color: var(--editor-text-muted); font-size: 11px; }
 
 /* Bibliothèque */
@@ -281,7 +285,6 @@ code { font: 11px ui-monospace, "Cascadia Mono", Consolas, monospace; color: #9e
   border-radius: var(--skin-panel-radius) var(--skin-panel-radius) 0 0;
 }
 .skin-container-panel .uiw-container-title::before { content: "▾"; font-size: 0.9em; color: var(--ui-textMuted); }
-.skin-mayaLike .uiw-menuBar, .skin-mayaLike .uiw-toolbar, .skin-blenderLike .uiw-menuBar, .skin-blenderLike .uiw-toolbar { background: var(--ui-surface); }
 .uiw-placeholder {
   flex-direction: column; justify-content: center; align-items: center; gap: 4px; text-align: center; padding: 8px;
   border: 2px dashed color-mix(in srgb, var(--placeholder-color) 80%, white);

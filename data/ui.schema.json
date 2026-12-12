@@ -1,6 +1,6 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
- "title": "UImaker_noob UI spec 0.4",
+ "title": "UImaker_noob UI spec 0.5",
  "type": "object",
  "required": [
   "format",
@@ -187,6 +187,15 @@
     }
    }
   },
+  "skins": {
+   "type": "object",
+   "propertyNames": {
+    "pattern": "^(K[0-9]+|default|mayaLike|blenderLike)$"
+   },
+   "additionalProperties": {
+    "$ref": "#/$defs/skin"
+   }
+  },
   "menus": {
    "type": "object",
    "propertyNames": {
@@ -236,6 +245,168 @@
      ]
     }
    ]
+  },
+  "skin": {
+   "type": "object",
+   "required": [
+    "name",
+    "shape",
+    "rules",
+    "palettes"
+   ],
+   "properties": {
+    "name": {
+     "type": "string"
+    },
+    "basedOn": {
+     "enum": [
+      "default",
+      "mayaLike",
+      "blenderLike"
+     ]
+    },
+    "shape": {
+     "type": "object",
+     "properties": {
+      "radius": {
+       "type": "number"
+      },
+      "panelRadius": {
+       "type": "number"
+      },
+      "fontFamily": {
+       "type": "string"
+      },
+      "fontSize": {
+       "type": "number"
+      }
+     }
+    },
+    "rules": {
+     "type": "object",
+     "properties": {
+      "button": {
+       "enum": [
+        "flat",
+        "outlined",
+        "accent"
+       ]
+      },
+      "field": {
+       "enum": [
+        "outlined",
+        "sunken"
+       ]
+      },
+      "slider": {
+       "enum": [
+        "track",
+        "filledField"
+       ]
+      },
+      "checkbox": {
+       "enum": [
+        "rounded",
+        "square"
+       ]
+      },
+      "tabs": {
+       "enum": [
+        "underline",
+        "flat",
+        "raised"
+       ]
+      },
+      "selection": {
+       "enum": [
+        "tint",
+        "solid"
+       ]
+      },
+      "container": {
+       "enum": [
+        "outline",
+        "panel"
+       ]
+      }
+     }
+    },
+    "palettes": {
+     "type": "object",
+     "properties": {
+      "dark": {
+       "type": "object",
+       "properties": {
+        "background": {
+         "$ref": "#/$defs/color"
+        },
+        "surface": {
+         "$ref": "#/$defs/color"
+        },
+        "control": {
+         "$ref": "#/$defs/color"
+        },
+        "field": {
+         "$ref": "#/$defs/color"
+        },
+        "border": {
+         "$ref": "#/$defs/color"
+        },
+        "textMain": {
+         "$ref": "#/$defs/color"
+        },
+        "textMuted": {
+         "$ref": "#/$defs/color"
+        },
+        "accent": {
+         "$ref": "#/$defs/color"
+        },
+        "selection": {
+         "$ref": "#/$defs/color"
+        },
+        "selectionText": {
+         "$ref": "#/$defs/color"
+        }
+       }
+      },
+      "light": {
+       "type": "object",
+       "properties": {
+        "background": {
+         "$ref": "#/$defs/color"
+        },
+        "surface": {
+         "$ref": "#/$defs/color"
+        },
+        "control": {
+         "$ref": "#/$defs/color"
+        },
+        "field": {
+         "$ref": "#/$defs/color"
+        },
+        "border": {
+         "$ref": "#/$defs/color"
+        },
+        "textMain": {
+         "$ref": "#/$defs/color"
+        },
+        "textMuted": {
+         "$ref": "#/$defs/color"
+        },
+        "accent": {
+         "$ref": "#/$defs/color"
+        },
+        "selection": {
+         "$ref": "#/$defs/color"
+        },
+        "selectionText": {
+         "$ref": "#/$defs/color"
+        }
+       }
+      }
+     }
+    }
+   }
   },
   "frame": {
    "type": "object",

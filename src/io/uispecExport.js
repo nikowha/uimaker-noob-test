@@ -1,4 +1,5 @@
 // Export et import du fichier « spec UI » (ui.json) — PROTOTYPE : JSON seul, pas encore de zip ni de PNG.
+import { collectExportedSkins } from '../model/skins.js';
 import { buildNodeIndex, cloneJson, computeNodePath, GENERATOR_NAME, normalizeImportedDocument } from '../model/document.js';
 import { measureScreenFrames } from '../render/screenRenderer.js';
 import { getIconExportEntry, loadIconLibrary } from '../render/iconLibrary.js';
@@ -39,6 +40,7 @@ export async function buildUiSpecExport(uiDocument) {
   collectIconReferences(exportedDocument.screens, iconReferences);
   collectIconReferences(exportedDocument.modules, iconReferences);
   collectIconReferences(exportedDocument.menus, iconReferences);
+  exportedDocument.skins = collectExportedSkins(uiDocument);
   exportedDocument.icons = {};
   for (const iconReference of [...iconReferences].sort()) {
     const iconEntry = getIconExportEntry(iconReference);

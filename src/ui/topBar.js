@@ -107,7 +107,7 @@ export function renderTopBar() {
   const themeSelect = createSelectElement(appState.currentThemeId, Object.entries(uiDocument.themes).map(([themeId, theme]) => ({ value: themeId, label: `Thème : ${theme.name}` })),
     (themeId) => { appState.currentThemeId = themeId; notifyChange(); });
   themeSelect.title = 'Thème affiché (ne change pas le thème par défaut)';
-  const skinSelect = createSelectElement(getProjectSkin(uiDocument).skinId, listSkinChoices().map((choice) => ({ value: choice.value, label: `Skin : ${choice.label}` })),
+  const skinSelect = createSelectElement(getProjectSkin(uiDocument).skinId, listSkinChoices(uiDocument).map((choice) => ({ value: choice.value, label: `Skin : ${choice.label}` })),
     (skinId) => commitChange((targetDocument) => { targetDocument.project.skin = skinId; }));
   skinSelect.title = 'Skin du projet : façon de dessiner les widgets (formes et couleurs). Sombre ou clair selon le thème affiché.';
   projectsButton = createToolbarButton('folder-open', 'Projets', openProjectsWindow, 'Projets');

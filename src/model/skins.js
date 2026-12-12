@@ -1,5 +1,5 @@
 // Skins : façon de dessiner l'UI (formes des widgets + palettes sombre / claire) (PROTOTYPE).
-// Un skin par projet (project.skin). Les thèmes du projet disent s'ils sont sombres ou clairs (theme.brightness) :
+// Un skin par projet (project.skin) : un skin fourni (BUILT_IN_SKINS) ou un skin perso du projet (uiDocument.skins, ID « K1 »…). Les thèmes du projet disent s'ils sont sombres ou clairs (theme.brightness) :
 // le skin donne la palette qui va avec. Styles Maya et Blender : inspirés de ces logiciels (formes CSS et couleurs proches,
 // rien de copié).
 
@@ -50,14 +50,133 @@ export const BUILT_IN_SKINS = {
 
 export const DEFAULT_SKIN_ID = 'default';
 
+export const SKIN_FILE_FORMAT = 'uimaker-noob-skin';
+export const SKIN_FILE_VERSION = '1';
+
 /**
- * Skin du projet (le skin Défaut si le nom est inconnu).
+ * Trouve un skin : perso du projet, sinon fourni.
+ * @param {object} uiDocument document
+ * @param {string} skinId identifiant
+ * @returns {object|null} définition
+ */
+export function findSkin(uiDocument, skinId) {
+  return uiDocument.skins?.[skinId] ?? BUILT_IN_SKINS[skinId] ?? null;
+}
+
+/**
+ * @param {string} skinId identifiant
+ * @returns {boolean} vrai pour un skin fourni avec l'app (non modifiable)
+ */
+export function isBuiltInSkin(skinId) {
+  return Object.hasOwn(BUILT_IN_SKINS, skinId);
+}
+
+/**
+ * Skin du projet (le skin Défaut si l'identifiant est inconnu).
  * @param {object} uiDocument document
  * @returns {{skinId: string, skin: object}} identifiant et définition
  */
 export function getProjectSkin(uiDocument) {
-  const skinId = BUILT_IN_SKINS[uiDocument.project?.skin] ? uiDocument.project.skin : DEFAULT_SKIN_ID;
-  return { skinId, skin: BUILT_IN_SKINS[skinId] };
+  const wantedSkinId = uiDocument.project?.skin;
+  const skinId = wantedSkinId && findSkin(uiDocument, wantedSkinId) ? wantedSkinId : DEFAULT_SKIN_ID;
+  return { skinId, skin: findSkin(uiDocument, skinId) };
+}
+
+/**
+ * Complète et vérifie une définition de skin (valeurs manquantes ou inconnues = celles du skin Défaut).
+ * @param {object} skinValue définition lue (fichier, import)
+ * @returns {object} définition complète { name, basedOn?, shape, rules, palettes }
+ */
+export function normalizeSkin(skinValue) {
+  const fallback = BUILT_IN_SKINS[skinValue?.basedOn] ?? BUILT_IN_SKINS[DEFAULT_SKIN_ID];
+  const isColor = (value) => typeof value === 'string' && /^#[0-9A-Fa-f]{6}$/.test(value);
+  const shape = { ...fallback.shape };
+  for (const shapeKey of ['radius', 'panelRadius', 'fontSize']) if (Number.isFinite(skinValue?.shape?.[shapeKey])) shape[shapeKey] = Math.max(0, skinValue.shape[shapeKey]);
+  if (typeof skinValue?.shape?.fontFamily === 'string' && skinValue.shape.fontFamily.trim()) shape.fontFamily = skinValue.shape.fontFamily.trim();
+  const rules = Object.fromEntries(Object.entries(SKIN_RULE_CHOICES).map(([ruleName, choices]) => [ruleName,
+    Object.hasOwn(choices, skinValue?.rules?.[ruleName]) ? skinValue.rules[ruleName] : fallback.rules[ruleName]]));
+  const palettes = Object.fromEntries(['dark', 'light'].map((brightness) => [brightness, Object.fromEntries(SKIN_PALETTE_KEYS.map((colorKey) => [colorKey,
+    isColor(skinValue?.palettes?.[brightness]?.[colorKey]) ? skinValue.palettes[brightness][colorKey].toUpperCase() : fallback.palettes[brightness][colorKey]]))]));
+  const normalizedSkin = { name: String(skinValue?.name ?? '').trim() || 'Skin', shape, rules, palettes };
+  if (isBuiltInSkin(skinValue?.basedOn)) normalizedSkin.basedOn = skinValue.basedOn;
+  return normalizedSkin;
+}
+
+/**
+ * Duplique un skin dans le projet et le choisit pour le projet.
+ * @param {object} uiDocument document, modifié sur place
+ * @param {string} sourceSkinId skin à copier
+ * @param {(prefix: string) => string} createSkinId fabrique l'ID (« K… »)
+ * @returns {string} ID du nouveau skin
+ */
+export function duplicateSkin(uiDocument, sourceSkinId, createSkinId) {
+  const sourceSkin = findSkin(uiDocument, sourceSkinId) ?? BUILT_IN_SKINS[DEFAULT_SKIN_ID];
+  const createdSkinId = createSkinId('K');
+  const basedOn = isBuiltInSkin(sourceSkinId) ? sourceSkinId : sourceSkin.basedOn;
+  uiDocument.skins ??= {};
+  uiDocument.skins[createdSkinId] = normalizeSkin({ ...JSON.parse(JSON.stringify(sourceSkin)), name: `${sourceSkin.name} (copie)`, basedOn });
+  uiDocument.project.skin = createdSkinId;
+  return createdSkinId;
+}
+
+/**
+ * Supprime un skin perso ; le projet revient au skin Défaut s'il l'utilisait.
+ * @param {object} uiDocument document, modifié sur place
+ * @param {string} skinId skin perso
+ */
+export function deleteSkin(uiDocument, skinId) {
+  if (!uiDocument.skins?.[skinId]) return;
+  delete uiDocument.skins[skinId];
+  if (uiDocument.project.skin === skinId) uiDocument.project.skin = DEFAULT_SKIN_ID;
+}
+
+/**
+ * Skins écrits dans le ui.json exporté : les skins perso, plus le skin fourni utilisé (sous son nom, ex. « mayaLike »),
+ * pour que la session qui code l'app ait toutes les règles et couleurs.
+ * @param {object} uiDocument document
+ * @returns {object} skins par ID
+ */
+export function collectExportedSkins(uiDocument) {
+  const exportedSkins = JSON.parse(JSON.stringify(uiDocument.skins ?? {}));
+  const { skinId, skin } = getProjectSkin(uiDocument);
+  if (isBuiltInSkin(skinId)) exportedSkins[skinId] = JSON.parse(JSON.stringify(skin));
+  return exportedSkins;
+}
+
+/**
+ * Prépare les skins d'un document importé : les skins fournis recopiés à l'export sont retirés (l'app les a déjà),
+ * les skins perso sont complétés.
+ * @param {object} uiDocument document importé, modifié sur place
+ */
+export function normalizeDocumentSkins(uiDocument) {
+  const importedSkins = uiDocument.skins ?? {};
+  uiDocument.skins = {};
+  for (const [skinId, skinValue] of Object.entries(importedSkins)) {
+    if (/^K\d+$/.test(skinId)) uiDocument.skins[skinId] = normalizeSkin(skinValue);
+  }
+  if (uiDocument.project && uiDocument.project.skin && !findSkin(uiDocument, uiDocument.project.skin)) uiDocument.project.skin = DEFAULT_SKIN_ID;
+}
+
+/**
+ * Texte d'un fichier .uimskin (un skin à réutiliser dans d'autres projets).
+ * @param {object} skin définition
+ * @returns {string} JSON
+ */
+export function createSkinFileText(skin) {
+  return JSON.stringify({ format: SKIN_FILE_FORMAT, formatVersion: SKIN_FILE_VERSION, skin: normalizeSkin(skin) }, null, 2);
+}
+
+/**
+ * Lit un fichier .uimskin.
+ * @param {string} fileText contenu
+ * @returns {object} définition complète
+ * @throws {Error} si ce n'est pas un fichier de skin
+ */
+export function parseSkinFile(fileText) {
+  let fileValue;
+  try { fileValue = JSON.parse(fileText); } catch { throw new Error('JSON invalide'); }
+  if (fileValue?.format !== SKIN_FILE_FORMAT || !fileValue.skin) throw new Error('Ce n\'est pas un fichier de skin (.uimskin)');
+  return normalizeSkin(fileValue.skin);
 }
 
 /**
@@ -70,7 +189,14 @@ export function getThemeBrightness(theme) {
   return /light|clair|jour|day|white|blanc/i.test(theme?.name ?? '') ? 'light' : 'dark';
 }
 
-/** @returns {{value: string, label: string}[]} choix du menu Skin */
-export function listSkinChoices() {
-  return Object.entries(BUILT_IN_SKINS).map(([skinId, skin]) => ({ value: skinId, label: skin.name }));
+/**
+ * Choix du menu Skin : skins fournis, puis skins perso du projet.
+ * @param {object} uiDocument document
+ * @returns {{value: string, label: string}[]} choix
+ */
+export function listSkinChoices(uiDocument) {
+  return [
+    ...Object.entries(BUILT_IN_SKINS).map(([skinId, skin]) => ({ value: skinId, label: skin.name })),
+    ...Object.entries(uiDocument.skins ?? {}).map(([skinId, skin]) => ({ value: skinId, label: `${skin.name} (${skinId})` })),
+  ];
 }
