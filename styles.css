@@ -103,7 +103,12 @@ code { font: 11px ui-monospace, "Cascadia Mono", Consolas, monospace; color: #9e
 .list-editor-header { font-size: 11px; color: var(--editor-muted, #9aa0aa); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .list-editor-input { width: 100%; min-width: 0; }
 .list-editor-icon-cell { display: flex; align-items: center; gap: 3px; min-width: 0; }
-.list-editor-icon-cell .icon-preview { flex: none; }
+.list-editor-icon-button { flex: none; min-width: 30px; width: 30px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+.list-editor-icon-button svg { width: 16px; height: 16px; }
+.icon-picker-top { display: flex; gap: 8px; }
+.icon-picker-top input { flex: 1; min-height: var(--touch-target); }
+.icon-grid.is-picker { grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); }
+.icon-cell.is-current { border-color: var(--editor-accent); color: var(--editor-accent); }
 .list-editor-choice { min-width: 24px; width: 24px; padding: 0; color: var(--editor-muted, #9aa0aa); }
 .list-editor-choice.is-active { color: var(--editor-accent); border-color: var(--editor-accent); }
 .list-editor-actions { display: flex; gap: 2px; }

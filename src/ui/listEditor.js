@@ -1,6 +1,7 @@
 // Éditeur de liste ligne par ligne : une ligne par entrée (choix ●, réglages, ↑ ↓, supprimer) et un bouton « + Ajouter » (PROTOTYPE).
 import { createElement } from '../utils/dom.js';
 import { getIconSvg } from '../render/iconLibrary.js';
+import { openIconPickerWindow } from './iconPickerWindow.js';
 
 /**
  * Normalise une référence d'icône tapée : « star » devient « lucide:star », vide reste vide.
@@ -29,7 +30,7 @@ function createSmallButton(iconName, title, onClick, isDisabled = false) {
 }
 
 /**
- * Case d'une entrée : texte, ou icône (aperçu + nom).
+ * Case d'une entrée : texte, ou icône (bouton aperçu qui ouvre le choix d'icône + nom).
  * @param {object} cellDefinition { kind: 'text'|'icon', placeholder }
  * @param {string} value valeur affichée
  * @param {(newValue: string) => void} onCommit validation
@@ -43,7 +44,11 @@ function createCell(cellDefinition, value, onCommit) {
   inputElement.value = value ?? '';
   if (cellDefinition.kind !== 'icon') return inputElement;
   return createElement('span', { className: 'list-editor-icon-cell' }, [
-    createElement('span', { className: 'icon-preview', html: getIconSvg(value) }),
+    createElement('button', {
+      className: 'list-editor-icon-button', html: value ? getIconSvg(value) : getIconSvg('lucide:image-plus'),
+      attributes: { type: 'button', title: 'Choisir une icône', 'aria-label': 'Choisir une icône' },
+      on: { click: () => openIconPickerWindow(value ?? '', onCommit) },
+    }),
     inputElement,
   ]);
 }
