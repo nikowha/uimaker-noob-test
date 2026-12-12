@@ -2,7 +2,7 @@
 import { createElement } from '../utils/dom.js';
 import { createCustomWidgetPreview } from './customWidgetPreview.js';
 import { buildRepeatContainer, resolveInstanceRoot } from '../model/modules.js';
-import { applyAppearanceToElement, applyThemeVariables, resolveAppearance, resolveColor } from './styleResolver.js';
+import { applyAppearanceToElement, applySkin, applyThemeVariables, resolveAppearance, resolveColor } from './styleResolver.js';
 import { interpolateWidget } from '../model/variables.js';
 import { fillWidgetContent } from './widgetRenderer.js';
 
@@ -284,6 +284,7 @@ export function renderScreen(uiDocument, screen, renderOptions) {
   const screenElement = createElement('div', { className: 'ui-screen', dataset: { screenId: screen.id },
     style: { width: `${screen.size.width}px`, height: `${screen.size.height}px` } });
   applyThemeVariables(screenElement, uiDocument, themeId);
+  applySkin(screenElement, uiDocument, themeId);
   screenElement.append(renderArea(screen.root, null));
   if (isEditor && screen.safeArea) {
     const { top = 0, bottom = 0, left = 0, right = 0 } = screen.safeArea;

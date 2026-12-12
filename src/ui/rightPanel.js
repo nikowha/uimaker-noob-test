@@ -12,6 +12,7 @@ import { startLibraryDrag } from './canvasView.js';
 import { applyIconFromLibrary, findDefaultHolderId } from './editorActions.js';
 import { createCustomWidgetsView } from './customWidgetsView.js';
 import { createModulesView } from './modulesView.js';
+import { getThemeBrightness } from '../model/skins.js';
 import { createActionEditor } from './actionEditor.js';
 import { convertMenuItemsToText, flattenMenuItems, parseMenuText } from '../model/interactions.js';
 
@@ -200,6 +201,8 @@ function createThemesView() {
     createElement('input', { attributes: { type: 'text', value: theme.name }, on: { change: (changeEvent) => commitChange((targetDocument) => {
       targetDocument.themes[themeId].name = changeEvent.target.value.trim() || theme.name;
     }) } }),
+    Object.assign(createSelectElement(getThemeBrightness(theme), [{ value: 'dark', label: 'Sombre' }, { value: 'light', label: 'Clair' }],
+      (brightness) => commitChange((targetDocument) => { targetDocument.themes[themeId].brightness = brightness; })), { title: 'Sombre ou clair : choisit la palette du skin' }),
     createElement('button', { text: uiDocument.project.defaultTheme === themeId ? '★' : '☆', attributes: { type: 'button', title: 'Thème par défaut' },
       on: { click: () => commitChange((targetDocument) => { targetDocument.project.defaultTheme = themeId; }) } }),
     themeEntries.length > 1 ? createElement('button', { className: 'is-danger', text: '✕', attributes: { type: 'button', title: 'Supprimer ce thème' },

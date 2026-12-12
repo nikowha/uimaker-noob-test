@@ -117,6 +117,13 @@ Les styles et les éléments utilisent la variable (`"$V1"`), et la couleur chan
 
 Une variable a **une valeur pour chaque thème** du projet.
 
+**Skin** (depuis le 2026-12-12, aperçu) : `project.skin` nomme la façon de dessiner les widgets : `default` (dessin neutre
+décrit dans ce guide), `mayaLike` (inspiré de Maya : gris moyen, boutons plats, champs creusés, sélection en ligne pleine,
+panneaux à barre de titre) ou `blenderLike` (inspiré de Blender : gris foncé, boutons arrondis à contour, curseur en champ
+rempli avec la valeur au centre, onglets arrondis en haut). `theme.brightness` (`dark` / `light`) dit quelle palette du
+skin va avec le thème. Les captures PNG du paquet montrent le skin. La description complète de chaque skin (règles et
+palettes) arrivera dans une prochaine version du format.
+
 ---
 
 ## 5. Styles partagés (liés)

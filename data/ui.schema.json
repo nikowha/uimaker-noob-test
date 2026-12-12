@@ -39,6 +39,9 @@
      "type": "string",
      "pattern": "^H[0-9]+$"
     },
+    "skin": {
+     "type": "string"
+    },
     "idCounters": {
      "type": "object",
      "additionalProperties": {
@@ -60,6 +63,12 @@
     "properties": {
      "name": {
       "type": "string"
+     },
+     "brightness": {
+      "enum": [
+       "dark",
+       "light"
+      ]
      }
     }
    }

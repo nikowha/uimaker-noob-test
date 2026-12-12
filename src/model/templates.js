@@ -679,8 +679,8 @@ function addDarkLightThemes(uiDocument) {
   const isUntouchedDefault = themeIds.length === 1 && uiDocument.themes[themeIds[0]].name === 'Default' && Object.keys(uiDocument.colorVariables).length === 0;
   const darkThemeId = isUntouchedDefault ? themeIds[0] : createId(uiDocument, 'H');
   const lightThemeId = createId(uiDocument, 'H');
-  uiDocument.themes[darkThemeId] = { name: 'Dark' };
-  uiDocument.themes[lightThemeId] = { name: 'Light' };
+  uiDocument.themes[darkThemeId] = { name: 'Dark', brightness: 'dark' };
+  uiDocument.themes[lightThemeId] = { name: 'Light', brightness: 'light' };
   const variableValues = [
     ['background', '#1C1D21', '#F4F5F7'], ['surface', '#26282E', '#FFFFFF'], ['textMain', '#ECEDEF', '#15171A'],
     ['textMuted', '#9A9EA6', '#646A73'], ['accent', '#4C8DFF', '#2563EB'], ['border', '#3A3D45', '#D5D8DE'],

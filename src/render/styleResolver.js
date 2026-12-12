@@ -1,5 +1,7 @@
 // Calcul de l'apparence : style lié + valeurs propres à l'élément + thème (PROTOTYPE).
 
+import { getProjectSkin, getThemeBrightness, DEFAULT_SKIN_ID } from '../model/skins.js';
+
 const FALLBACK_COLOR = '#FF00FF';
 
 /**
@@ -39,6 +41,30 @@ export function resolveAppearance(uiDocument, node) {
 export function applyThemeVariables(element, uiDocument, themeId) {
   for (const [variableId, colorVariable] of Object.entries(uiDocument.colorVariables)) {
     element.style.setProperty(`--ui-${colorVariable.name}`, resolveColor(uiDocument, `$${variableId}`, themeId));
+  }
+}
+
+/**
+ * Applique le skin du projet à l'écran : classes skin-<règle>-<valeur>, variables --skin-* (formes) et palette --ui-*
+ * (sombre ou claire selon le thème). À appeler après applyThemeVariables : avec le skin Défaut, les variables de couleur
+ * du projet (background, surface…) gardent la main ; avec un autre skin, sa palette dessine les widgets.
+ * @param {HTMLElement} element élément racine de l'écran
+ * @param {object} uiDocument document
+ * @param {string} themeId thème
+ */
+export function applySkin(element, uiDocument, themeId) {
+  const { skinId, skin } = getProjectSkin(uiDocument);
+  element.classList.add(`skin-${skinId}`);
+  for (const [ruleName, ruleValue] of Object.entries(skin.rules)) element.classList.add(`skin-${ruleName}-${ruleValue}`);
+  element.style.setProperty('--skin-radius', `${skin.shape.radius}px`);
+  element.style.setProperty('--skin-panel-radius', `${skin.shape.panelRadius}px`);
+  element.style.setProperty('--skin-font', skin.shape.fontFamily);
+  element.style.setProperty('--skin-font-size', `${skin.shape.fontSize}px`);
+  const palette = skin.palettes[getThemeBrightness(uiDocument.themes[themeId])];
+  for (const [colorName, colorValue] of Object.entries(palette)) {
+    const propertyName = `--ui-${colorName}`;
+    if (skinId === DEFAULT_SKIN_ID && element.style.getPropertyValue(propertyName)) continue;
+    element.style.setProperty(propertyName, colorValue);
   }
 }
 

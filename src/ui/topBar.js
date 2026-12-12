@@ -11,6 +11,7 @@ import { importFile, openProjectsWindow } from './projectsWindow.js';
 import { openExportWindow } from './exportWindow.js';
 import { openTestMode } from './testMode.js';
 import { openClearWindow } from './clearWindow.js';
+import { getProjectSkin, listSkinChoices } from '../model/skins.js';
 
 const ZOOM_STEP = 1.25;
 
@@ -106,6 +107,9 @@ export function renderTopBar() {
   const themeSelect = createSelectElement(appState.currentThemeId, Object.entries(uiDocument.themes).map(([themeId, theme]) => ({ value: themeId, label: `Thème : ${theme.name}` })),
     (themeId) => { appState.currentThemeId = themeId; notifyChange(); });
   themeSelect.title = 'Thème affiché (ne change pas le thème par défaut)';
+  const skinSelect = createSelectElement(getProjectSkin(uiDocument).skinId, listSkinChoices().map((choice) => ({ value: choice.value, label: `Skin : ${choice.label}` })),
+    (skinId) => commitChange((targetDocument) => { targetDocument.project.skin = skinId; }));
+  skinSelect.title = 'Skin du projet : façon de dessiner les widgets (formes et couleurs). Sombre ou clair selon le thème affiché.';
   projectsButton = createToolbarButton('folder-open', 'Projets', openProjectsWindow, 'Projets');
   projectsButton.classList.add('projects-button');
   updateSaveStatus();
@@ -118,7 +122,7 @@ export function renderTopBar() {
     projectNameInput,
     saveStatusButton,
     createSeparator(),
-    screenSelect, addScreenSelect, themeSelect,
+    screenSelect, addScreenSelect, skinSelect, themeSelect,
     createSeparator(),
     createToolbarButton('undo-2', 'Annuler (Ctrl+Z)', () => stepHistory(-1)),
     createToolbarButton('redo-2', 'Rétablir (Ctrl+Y)', () => stepHistory(1)),

@@ -66,6 +66,7 @@ const WIDGET_CONTENT_BUILDERS = {
     return [createElement('div', { className: `uiw-slider-track${isVertical ? ' is-vertical' : ''}` }, [
       createElement('div', { className: 'uiw-slider-fill', style: isVertical ? { height: `${ratio * 100}%` } : { width: `${ratio * 100}%` } }),
       createElement('div', { className: 'uiw-slider-thumb', style: isVertical ? { bottom: `${ratio * 100}%` } : { left: `${ratio * 100}%` } }),
+      createElement('span', { className: 'uiw-slider-value', text: String(value) }),
     ])];
   },
   dropdown: (widget) => {
